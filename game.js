@@ -32,7 +32,7 @@ function makePerson(){
   const g=new THREE.Group();
   const characterDetailSegments=isTouchDevice?14:20;
   const mat=(color,roughness=.85,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
-  const skin=mat(0x87543a),skinLight=mat(0xa66b4d),shirt=mat(0x8d292b),pants=mat(0x20252b),shoe=mat(0x111316),cap=mat(0x101316),capText=mat(0xe6e5df),gold=mat(0xf2c21c,.55),glass=mat(0x111820,.35,.25),white=mat(0xd8e2e8,.25),hair=mat(0x171311),beard=mat(0x211814);
+  const skin=mat(0x87543a),skinLight=mat(0xa66b4d),shirt=mat(0x2563eb),pants=mat(0x20252b),shoe=mat(0x111316),cap=mat(0x101316),capText=mat(0xe6e5df),gold=mat(0xf2c21c,.55),glass=mat(0x111820,.35,.25),white=mat(0xd8e2e8,.25),hair=mat(0x171311),beard=mat(0x211814);
   function part(geo,material,x,y,z,rz=0){const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.rotation.z=rz;m.castShadow=true;m.receiveShadow=true;g.add(m);return m}
   // Hip pivots let the legs swing naturally while walking.
   const leftLeg=new THREE.Group();leftLeg.position.set(-.13,.79,0);g.add(leftLeg);
