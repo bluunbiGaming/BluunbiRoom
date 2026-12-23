@@ -165,6 +165,7 @@ function selectCombatWeapon(name){
 }
 const unlimitedCurrency=999999999;let yaw=0,moveX=0,moveY=0,cameraMoveX=0,cameraMoveY=0,cameraPitch=0,started=false,outside=false,attackHeld=false,dodgeVelocity=new THREE.Vector3(),dodgeCooldownUntil=0,dodgeTime=0,dodgeDuration=.38,dodgeSide=1,coins=unlimitedCurrency,ram=unlimitedCurrency,kills=0,health=120,energy=100,ammo=30,maxAmmo=30,reloadUntil=0,lastShot=0,fireTime=0,gameTime=0;
 let worldBuilt=false;
+let combatWave=0,waveRemaining=0,waveSpawnCooldown=0,waveBreakUntil=0;
 // TEMPORARY DEVELOPER TEST PROFILE: disable this flag and restore normal progression before public launch.
 const DEVELOPER_TEST_MODE=true,DEVELOPER_TEST_LEVEL=165,DEVELOPER_TEST_MACHINE_LEVEL=11;
 let homeLevel=1,playerLevel=DEVELOPER_TEST_MODE?DEVELOPER_TEST_LEVEL:1,playerXp=0,relationshipPoints=0,relationshipLevel=0,partnerType='',partnerFigure=null,partnerWelcomeActive=false,partnerHeart=null,partnerGreetingSprite=null,partnerWelcomeDone=false;
@@ -1497,6 +1498,61 @@ function buildCombatWorld(id){
  const mat=(c,q=.85,mt=0,e=0)=>new THREE.MeshStandardMaterial({color:c,roughness:q,metalness:mt,emissive:e,emissiveIntensity:1});
  const box=(w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;r.add(o);return o};
  const ball=(rad,m,x,y,z,sx=1,sy=1,sz=1)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(rad,14,10),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;r.add(o);return o};
+ 
+ // Four distinct survival destinations. Each is a traversable arena with its own visual identity and event props.
+ if(['cruise','submarine','airship','subway'].includes(id)){
+  const steel=mat(0x34434d,.48,.72),dark=mat(0x14232d,.7,.5),trim=mat(0x8fa6ae,.36,.7),warm=mat(0xffc36b,.32,.25,0x8b4b12),cyan=mat(0x45e6ff,.22,.45,0x087b9a),wood=mat(0x80583d,.8,.05),glass=mat(0x174e68,.18,.4,0x063a62),cloth=mat(0x3d6b78,.88);
+  const post=(x,z,height=7)=>box(.5,height,.5,steel,x,height/2,z);
+  if(id==='cruise'){
+   scene.background=new THREE.Color(0x78bde0);scene.fog=new THREE.Fog(0x78bde0,55,155);
+   box(44,.7,132,wood,0,-.45,-55);box(44,.45,132,steel,0,-.05,-55);
+   for(const side of [-1,1]){box(.7,3,132,steel,side*21,1.4,-55);for(let z=-8;z>-119;z-=12){post(side*20,z,3);box(.3,.2,11,trim,side*20,2.9,z-5)}}
+   // Multi-deck promenade, pool, railings, cabins and casino frontage.
+   box(40,.5,25,steel,0,3.5,-17);box(15,.7,8,glass,0,3.95,-15);box(13,.2,6,cyan,0,4.35,-15);
+   for(let side of [-1,1]){box(1,3,22,steel,side*18,5,-18);for(let z=-8;z>-29;z-=4)box(.12,1.1,.12,trim,side*17.4,4.7,z)}
+   for(let side of [-1,1])for(let i=0;i<5;i++){const z=-42-i*13,x=side*(12+(i%2)*3);box(8,3.4,7,steel,x,1.7,z);box(8.2,.2,7.2,warm,x,3.5,z);box(2.4,1.5,.12,glass,x,2,z-3.58);box(2.2,.12,.2,cyan,x,1.2,z-3.7)}
+   // Casino sign, cabin doors, lifeboats and upper bridge.
+   box(12,2,.3,dark,0,5.1,-39);box(10,.18,.35,warm,0,6.2,-39);
+   for(let side of [-1,1])for(let i=0;i<3;i++){const boat=ball(1.2,mat(0xd34c35),side*17,2.1,-30-i*28,1.8,.55,.7);box(3,.15,1,trim,side*17,1.8,-30-i*28)}
+   box(14,2,9,steel,0,7.1,-105);box(12,.2,7,cyan,0,8.2,-105);
+   for(let z=-20;z>-118;z-=24)for(let x of [-8,8]){post(x,z,2.8);const lamp=new THREE.PointLight(0xffc36b,1.4,12);lamp.position.set(x,3,z);r.add(lamp)}
+  }else if(id==='submarine'){
+   scene.background=new THREE.Color(0x041b32);scene.fog=new THREE.Fog(0x063b5a,18,92);
+   box(38,.8,132,dark,0,-.5,-55);box(38,.25,132,steel,0,-.05,-55);
+   for(const side of [-1,1]){box(.8,8,132,steel,side*18,3.5,-55);for(let z=-8;z>-120;z-=18){const p=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,.5,24),trim);p.rotation.z=Math.PI/2;p.position.set(side*17.45,3.7,z);r.add(p);const lens=new THREE.Mesh(new THREE.CircleGeometry(.82,24),glass);lens.rotation.y=side*Math.PI/2;lens.position.set(side*17.18,3.7,z);r.add(lens)}}
+   for(let z=-15;z>-120;z-=20){box(35,.25,.3,trim,0,6.9,z);for(let x of [-12,-6,0,6,12])post(x,z,6.8);box(1.2,5,.6,warm,-14,3.2,z)}
+   // bulkhead doors, pressure gauges, leak pipes and glowing deep-sea portholes.
+   for(let z=-25;z>-115;z-=30){box(35,7,.7,steel,0,3.5,z);box(5,5,1,dark,0,3,z-.5);const hatch=new THREE.Mesh(new THREE.TorusGeometry(2,.18,10,32),cyan);hatch.position.set(0,3,z-.95);r.add(hatch);for(let side of [-1,1]){box(2.5,1,.5,warm,side*12,5,z-1);box(.25,3,.25,trim,side*12,2,z)}}
+   for(let i=0;i<12;i++){const pipe=box(.35,.35,12,trim,(i%2?1:-1)*15,6,-10-i*9);pipe.rotation.y=Math.PI/2}
+   const deepLight=new THREE.PointLight(0x087dcb,3,80);deepLight.position.set(0,7,-70);r.add(deepLight);
+   for(let side of [-1,1])for(let i=0;i<3;i++){const beast=ball(2.4,mat(0x153e5c,.3,.25,0x06334f),side*(23+i*3),4,-35-i*29,1.8,1,1);beast.userData.backgroundSeaCreature=true}
+  }else if(id==='airship'){
+   scene.background=new THREE.Color(0x6da7d1);scene.fog=new THREE.Fog(0x8fc7e7,45,150);
+   box(34,.65,120,wood,0,-.35,-52);box(34,.2,120,steel,0,-.02,-52);
+   for(const side of [-1,1]){box(.45,1.5,120,trim,side*16,1,-52);for(let z=-8;z>-115;z-=12){post(side*15,z,5);box(.3,.3,12,warm,side*15,2,z-6)}}
+   // Balloon envelope, gondola, brass engine, rigging and floating island silhouettes.
+   const balloon=new THREE.Mesh(new THREE.SphereGeometry(8,24,18),mat(0x9c573a,.85,.05));balloon.scale.set(1.15,1.45,1.65);balloon.position.set(0,15,-34);r.add(balloon);
+   for(let x of [-6,-3,0,3,6]){const rope=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,10,8),warm);rope.position.set(x*.65,9,-34);r.add(rope)}
+   box(12,2,14,wood,0,4,-34);box(9,.5,10,warm,0,5.2,-34);box(5,2,4,steel,0,2.9,-34);
+   for(let z=-15;z>-110;z-=25){const island=ball(5,mat(0x4d6b52),((Math.floor(-z/25)%2)?1:-1)*24,2,z,1.8,.45,1.5);for(let i=0;i<4;i++)box(.5,2,.5,wood,island.position.x+(i-2)*1.5,3,z)}
+   for(let side of [-1,1])for(let i=0;i<4;i++){box(2.5,2,3,steel,side*(7+i%2*2),1.5,-18-i*24);box(2.7,.18,3.2,warm,side*(7+i%2*2),2.6,-18-i*24)}
+   for(let x of [-12,12]){const prop=new THREE.Mesh(new THREE.TorusGeometry(2,.22,8,24),warm);prop.position.set(x,4,-62);r.add(prop)}
+   const cloudMat=mat(0xe8f5ff,.95,0);for(let i=0;i<12;i++)ball(3,cloudMat,(i%2?1:-1)*(22+(i%3)*5),10+(i%4)*2,-8-i*10,1.7,.55,1.2);
+  }else{
+   scene.background=new THREE.Color(0x1b2232);scene.fog=new THREE.Fog(0x222a3b,28,118);
+   box(38,.7,132,mat(0x343943,.9),0,-.45,-55);box(38,.2,132,steel,0,-.05,-55);
+   for(let side of [-1,1]){box(.8,7,132,steel,side*19,3.2,-55);for(let z=-8;z>-120;z-=10){box(2.8,3,.25,glass,side*17.8,2.4,z);box(3,.18,.35,cyan,side*17.8,.8,z)}}
+   // Carriage seats, overhead handrails, route displays and doors.
+   for(let z=-10;z>-120;z-=18){box(35,.25,.5,trim,0,5.8,z);for(let x of [-14,-7,7,14]){box(4,1.5,2.5,cloth,x,.85,z);box(4,.2,.2,trim,x,1.7,z+1.1)}box(3,4,.35,dark,0,2,z-8);box(2.5,.3,.2,warm,0,4.4,z-8)}
+   for(let x of [-16,16]){for(let z=-15;z>-120;z-=14){box(.2,4,.5,warm,x,2,z);box(.3,.3,2,cyan,x,5,z)}}
+   box(10,1.5,.3,dark,0,5.8,-16);box(9,.16,.35,cyan,0,6.65,-16);
+   for(let z=-30;z>-120;z-=30){box(34,.3,.4,warm,0,6.2,z);for(let x of [-10,10]){const sign=box(4,2,.2,glass,x,4.8,z);}}
+  }
+  combatReturnPoint.set(0,0,3.5);
+  const returnPad=new THREE.Mesh(new THREE.CylinderGeometry(1.55,1.75,.24,36),mat(0x142631,.3,.8));returnPad.position.set(0,.05,3.5);r.add(returnPad);
+  const returnRing=new THREE.Mesh(new THREE.TorusGeometry(1.38,.075,10,48),cyan);returnRing.rotation.x=Math.PI/2;returnRing.position.set(0,.22,3.5);r.add(returnRing);
+  return;
+ }
  const wall=mat(0x303a43,.55,.75),glow=id==='mars'?mat(0xe77a3d,.4,.5,0x59200d):id==='neptune'?mat(0x72e8ff,.25,.4,0x167caa):mat(0xffc34e,.4,.5,0x6d3900);
  box(46,.7,132,id==='mars'?mat(0x8d3928):id==='neptune'?mat(0x9fcbdc,.7,.12):mat(0x4b5359,.95,.18),0,-.45,-55);
  box(.8,5,132,wall,-23,2,-55);box(.8,5,132,wall,23,2,-55);box(46,5,.8,wall,0,2,-121);
@@ -1523,19 +1579,30 @@ function buildCombatWorld(id){
  const label=new THREE.Mesh(new THREE.PlaneGeometry(3.5,.85),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true}));label.position.set(0,2.7,5.7);r.add(label);
 }
 function enterCombatWorld(id){
- if(combatWorldMode)return;if(playerHomeMode){savePlayerHomePlacements();playerHomePlacement=null;playerHomePlacedObjects=[];playerHomeShopTerminal=null;playerHomeTransporter=null;if(playerHomeRoot){scene.remove(playerHomeRoot);disposeObject3D(playerHomeRoot);playerHomeRoot=null;}playerHomeMode=false;}if(partnerFigure){scene.remove(partnerFigure);partnerFigure=null;partnerWelcomeActive=false;partnerHeart=null;partnerGreetingSprite=null}activeCombatWorld=id;combatWorldMode=true;if(id==='homebase_boss'){bossRoomCountdownUntil=performance.now()+60000;bossRoomBreached=false;if(bossRoomTimerEl){bossRoomTimerEl.style.display='block';bossRoomTimerEl.classList.remove('breach');bossRoomTimerEl.innerHTML='WALL BREACH IN <strong>01:00</strong>'}}else{bossRoomCountdownUntil=0;if(bossRoomTimerEl)bossRoomTimerEl.style.display='none'}cityWorldMode=false;outside=true;skyBaseMode=false;missionActive=true;seated=false;layingDown=false;restingFurniture=null;attackHeld=false;gameTime=0;health=maxHealth;ammo=maxAmmo;
+ if(combatWorldMode)return;if(playerHomeMode){savePlayerHomePlacements();playerHomePlacement=null;playerHomePlacedObjects=[];playerHomeShopTerminal=null;playerHomeTransporter=null;if(playerHomeRoot){scene.remove(playerHomeRoot);disposeObject3D(playerHomeRoot);playerHomeRoot=null;}playerHomeMode=false;}if(partnerFigure){scene.remove(partnerFigure);partnerFigure=null;partnerWelcomeActive=false;partnerHeart=null;partnerGreetingSprite=null}activeCombatWorld=id;combatWorldMode=true;combatWave=1;waveRemaining=5;waveSpawnCooldown=gameTime+2;waveBreakUntil=0;if(id==='homebase_boss'){bossRoomCountdownUntil=performance.now()+60000;bossRoomBreached=false;if(bossRoomTimerEl){bossRoomTimerEl.style.display='block';bossRoomTimerEl.classList.remove('breach');bossRoomTimerEl.innerHTML='WALL BREACH IN <strong>01:00</strong>'}}else{bossRoomCountdownUntil=0;if(bossRoomTimerEl)bossRoomTimerEl.style.display='none'}cityWorldMode=false;outside=true;skyBaseMode=false;missionActive=true;seated=false;layingDown=false;restingFurniture=null;attackHeld=false;gameTime=0;health=maxHealth;ammo=maxAmmo;
  homeBaseObjects.forEach(o=>o.visible=false);if(houseDog)houseDog.visible=false;const walletHud=document.querySelector('.hudRight');if(walletHud&&phoneButton){phoneButton.querySelector('span:last-child').textContent='PHONE';phoneButton.setAttribute('aria-label','Open player phone');phoneButton.classList.add('combat-settings');walletHud.appendChild(phoneButton)}controls.classList.remove('sky-mode');controls.classList.add('outside-mode');gameRoot.classList.add('mission-hud');
  buildCombatWorld(id);runtimeSystems.worldStreaming.enter(id,combatWorldRoot);equippedCombatWeapon='assaultRifle';attackBtn.textContent='SHOOT';maxAmmo=combatWeaponStats.assaultRifle.ammo;ammo=maxAmmo;player.position.set(0,.12,4.5);yaw=0;player.rotation.y=0;applyCombatWeaponPose();actionBtn.style.display='inline-block';actionBtn.textContent='EXPLORE';getUpBtn.style.display='none';
- const name=id==='mars'?'MARS · RED DUNES':id==='neptune'?'NEPTUNE · FROZEN FRONTIER':id==='homebase_boss'?'BOSS 1 ROOM':'ABANDONED WAREHOUSE';objective.textContent=name+' | Clear enemy waves, collect rewards and find the glowing return pad.';toastMsg('DEPLOYED TO '+name);playSfx('travel');
+ const name=({cruise:'CRUISE SHIP · OPEN-SEA SIEGE',submarine:'SUBMARINE · DEEP OCEAN DESCENT',airship:'AIRSHIP · SKY RAID',subway:'SUBWAY · STATION SURVIVAL',mars:'MARS · RED DUNES',neptune:'NEPTUNE · FROZEN FRONTIER',homebase_boss:'BOSS 1 ROOM'})[id]||'ABANDONED WAREHOUSE';objective.textContent=name+' | Clear enemy waves, collect rewards and find the glowing return pad.';toastMsg('DEPLOYED TO '+name);playSfx('travel');
 }
 function returnFromCombatWorld(){
  if(!combatWorldMode)return;bossRoomCountdownUntil=0;if(bossRoomTimerEl){bossRoomTimerEl.style.display='none';bossRoomTimerEl.classList.remove('breach')}if(combatWorldRoot){scene.remove(combatWorldRoot);if(activeCombatWorld==='homebase_boss'){const protectedMaterials=new Set(sharedSceneMaterials),protectedGeometries=new Set();homeBaseObjects.forEach(source=>source.traverse(object=>{if(object.geometry)protectedGeometries.add(object.geometry);if(object.material)for(const material of (Array.isArray(object.material)?object.material:[object.material]))protectedMaterials.add(material)}));disposeObject3D(combatWorldRoot,protectedMaterials,protectedGeometries)}else disposeObject3D(combatWorldRoot,new Set())}combatWorldRoot=null;runtimeSystems.worldStreaming.leave(activeCombatWorld);combatWorldMode=false;activeCombatWorld='';missionActive=false;outside=false;skyBaseMode=false;attackHeld=false;
  for(const e of enemies){scene.remove(e);disposeObject3D(e)}enemies.length=0;for(const p of projectiles){scene.remove(p.mesh);disposeObject3D(p.mesh,new Set())}projectiles.length=0;homeBaseObjects.forEach(o=>o.visible=true);refreshHomeLevelUnlocks();
  controls.classList.remove('outside-mode','sky-mode');gameRoot.classList.remove('mission-hud');if(phoneButton){phoneButton.classList.remove('combat-settings');phoneButton.querySelector('span:last-child').textContent='PHONE';phoneButton.setAttribute('aria-label','Open player phone');gameRoot.appendChild(phoneButton)}scene.background=new THREE.Color(0x83bfe4);scene.fog=new THREE.Fog(0x83bfe4,38,125);applyCombatWeaponPose();ammo=maxAmmo;actionBtn.style.display='inline-block';updateHud();enterPlayerHome();objective.textContent='HOME BASE · Walk to the WAREHOUSE WORLD transporter to deploy again.';toastMsg('RETURNED TO HOME BASE');playSfx('travel');
 }
-function updateCombatActionPrompt(){if(!combatWorldMode)return;const near=player.position.distanceTo(combatReturnPoint)<3.2;setTextIfChanged(actionBtn,near?'RETURN TO HOME BASE':'EXPLORE / FIGHT');setTextIfChanged(objective,near?'HOME BASE TRANSPORTER · Step onto the glowing pad and return.':(activeCombatWorld==='mars'?'MARS · RED DUNES':activeCombatWorld==='neptune'?'NEPTUNE · FROZEN FRONTIER':activeCombatWorld==='homebase_boss'?'BOSS 1 ROOM':'ABANDONED WAREHOUSE')+' | Defeat enemies to earn RAM, money and XP. Return pad is near the entrance.');}
+function updateCombatActionPrompt(){if(!combatWorldMode)return;const near=player.position.distanceTo(combatReturnPoint)<3.2;setTextIfChanged(actionBtn,near?'RETURN TO HOME BASE':'EXPLORE / FIGHT');setTextIfChanged(objective,near?'HOME BASE TRANSPORTER · Step onto the glowing pad and return.':(({cruise:'CRUISE SHIP',submarine:'SUBMARINE',airship:'AIRSHIP',subway:'SUBWAY',mars:'MARS',neptune:'NEPTUNE',homebase_boss:'BOSS 1 ROOM'})[activeCombatWorld]||'ABANDONED WAREHOUSE')+' | Defeat enemies to earn RAM, money and XP. Return pad is near the entrance.');}
 
-function spawnEnemy(big=false){const g=new THREE.Group();const material=new THREE.MeshStandardMaterial({color:big?0x512b2b:0x493b32,roughness:1});const body=new THREE.Mesh(new THREE.CapsuleGeometry(big? .52:.32,big? .8:.45,4,8),material);body.position.y=big?1.25:1;body.castShadow=true;g.add(body);const head=sphere(big? .3:.2,mats.skin,0,big?2.1:1.75,0);g.add(head);const eye=sphere(.055,new THREE.MeshBasicMaterial({color:0xe14b2e}),-.09,big?2.15:1.8,-.18);g.add(eye);const eye2=eye.clone();eye2.position.x=.09;g.add(eye2);scene.add(g);g.position.set((Math.random()-.5)*(activeCombatWorld==='homebase_boss'?8:12),0,activeCombatWorld==='homebase_boss'?-22-Math.random()*2:-28-Math.random()*12);g.userData={hp:big?5:2,big,speed:big?1.15:1.8};enemies.push(g)}
+function spawnEnemy(big=false){
+ const g=new THREE.Group(),isSub=activeCombatWorld==='submarine',isCruise=activeCombatWorld==='cruise',isAir=activeCombatWorld==='airship',isTrain=activeCombatWorld==='subway';
+ const bodyMat=new THREE.MeshStandardMaterial({color:big?0x512b2b:isSub?0x27576b:isAir?0x3b354d:isTrain?0x4a3545:isCruise?0x55413c:0x493b32,roughness:.9});
+ const body=new THREE.Mesh(new THREE.CapsuleGeometry(big?.52:.32,big?.8:.45,4,8),bodyMat);body.position.y=big?1.25:1;body.castShadow=true;g.add(body);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(big?.3:.2,14,10),new THREE.MeshStandardMaterial({color:isSub?0x8fbac7:0x9c7057}));head.position.y=big?2.1:1.75;g.add(head);
+ const eyeMat=new THREE.MeshBasicMaterial({color:isSub?0x58eaff:0xff4b32});
+ for(const x of [-.09,.09]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.055,8,7),eyeMat);eye.position.set(x,big?2.15:1.8,-.18);g.add(eye)}
+ scene.add(g);
+ const lane=(Math.random()-.5)*(isTrain?20:isSub?22:16);
+ g.position.set(lane,0,activeCombatWorld==='homebase_boss'?-22-Math.random()*2:-29-Math.random()*13);
+ g.userData={hp:big?7:2,big,speed:big?1.05:1.55+(combatWave*.035),world:activeCombatWorld};enemies.push(g)
+}
 function shoot(){if(equippedCombatWeapon==='knife'){knifeStrike();return}if(ammo<=0){if(!reloadUntil){reloadUntil=performance.now()+1450;playSfx('reload')}return}ammo--;updateHud();playWeaponSfx(equippedCombatWeapon);const origin=player.position.clone().add(new THREE.Vector3(0,1.4,0));const direction=new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw));const spread=equippedCombatWeapon==='machineGun'?.032:equippedCombatWeapon==='pistol'?.006:.014;direction.x+=(Math.random()-.5)*spread;direction.z+=(Math.random()-.5)*spread;direction.normalize();const fast=equippedCombatWeapon==='pistol'?34:equippedCombatWeapon==='machineGun'?38:36;const mesh=new THREE.Mesh(new THREE.SphereGeometry(equippedCombatWeapon==='machineGun'?.055:.065,8,7),new THREE.MeshBasicMaterial({color:equippedCombatWeapon==='pistol'?0xffe7b2:0xffc86b}));mesh.position.copy(origin);scene.add(mesh);projectiles.push({mesh,velocity:direction.multiplyScalar(fast),life:1.65});const recoil=equippedCombatWeapon==='machineGun'?.026:equippedCombatWeapon==='pistol'?.018:.022;cameraPitch=THREE.MathUtils.clamp(cameraPitch+recoil,-.55,.55)}
 function knifeStrike(){const fx=Math.sin(yaw),fz=-Math.cos(yaw);let hit=null,best=2.35;for(const enemy of enemies){const dx=enemy.position.x-player.position.x,dz=enemy.position.z-player.position.z,distance=Math.hypot(dx,dz);if(distance<best&&distance>0&&(fx*dx+fz*dz)/distance>.15){best=distance;hit=enemy}}if(hit){hit.userData.hp-=2;if(hit.userData.hp<=0){scene.remove(hit);disposeObject3D(hit);enemies.splice(enemies.indexOf(hit),1);kills++;coins+=10;ram+=5;scrap+=hit.userData.big?3:1;gainPlayerXp(25);toastMsg('KNIFE TAKEDOWN · +5 RAM · +$10')}else toastMsg('KNIFE HIT')}else toastMsg('KNIFE SWING');playUiTone(260);updateHud()}
 function toastMsg(s){toast.textContent=s;clearTimeout(toastMsg.t);toastMsg.t=setTimeout(()=>toast.textContent='',2300)}
@@ -1757,7 +1824,25 @@ function returnToHomeBase(){
   objective.textContent='HOME BASE  ·  Walk through the open entrance to visit your sky base.';
   toastMsg('WELCOME HOME');
 }
-function updateEnemies(dt){if(!missionActive)return;if(activeCombatWorld==='homebase_boss'&&!bossRoomBreached)return;if(gameTime>4&&enemies.length<8&&Math.random()<dt*.35)spawnEnemy(kills%5===4);for(let i=enemies.length-1;i>=0;i--){const e=enemies[i],dx=player.position.x-e.position.x,dz=player.position.z-e.position.z,dist=Math.hypot(dx,dz);if(dist>1.45){e.position.x+=dx/dist*e.userData.speed*dt;e.position.z+=dz/dist*e.userData.speed*dt}else{const previousHealth=Math.ceil(health);health-=dt*5;if(Math.ceil(health)!==previousHealth)updateHud();if(health<=0){health=maxHealth;kills=Math.max(0,kills-1);e.position.z-=5;updateHud();toastMsg('YOU RECOVERED')}}e.lookAt(player.position.x,0,player.position.z);if(e.position.z>player.position.z+13){scene.remove(e);disposeObject3D(e);enemies.splice(i,1)}}}
+function updateEnemies(dt){
+ if(!missionActive)return;if(activeCombatWorld==='homebase_boss'&&!bossRoomBreached)return;
+ // Structured waves: enemies arrive in groups, followed by a short preparation break.
+ if(waveRemaining>0&&enemies.length<Math.min(10,5+combatWave)&&gameTime>=waveSpawnCooldown){
+  const bossWave=combatWave%5===0&&waveRemaining===1;spawnEnemy(bossWave);waveRemaining--;waveSpawnCooldown=gameTime+(bossWave?1.8:.82);
+ }
+ if(waveRemaining===0&&enemies.length===0){
+  if(!waveBreakUntil)waveBreakUntil=gameTime+8;
+  if(gameTime>=waveBreakUntil){combatWave++;waveRemaining=5+Math.min(15,combatWave*2);waveBreakUntil=0;waveSpawnCooldown=gameTime+1.5;health=Math.min(maxHealth,health+12);energy=Math.min(100,energy+18);updateHud();toastMsg('WAVE '+combatWave+' INCOMING · +12 HEALTH');}
+ }
+ for(let i=enemies.length-1;i>=0;i--){const e=enemies[i],dx=player.position.x-e.position.x,dz=player.position.z-e.position.z,dist=Math.hypot(dx,dz);
+  if(dist>1.45){e.position.x+=dx/dist*e.userData.speed*dt;e.position.z+=dz/dist*e.userData.speed*dt}
+  else{const previousHealth=Math.ceil(health);health-=dt*(e.userData.big?9:5);if(Math.ceil(health)!==previousHealth)updateHud();if(health<=0){health=maxHealth;kills=Math.max(0,kills-1);e.position.z-=5;updateHud();toastMsg('YOU RECOVERED')}}
+  e.lookAt(player.position.x,0,player.position.z);
+  if(e.position.z>player.position.z+13){scene.remove(e);disposeObject3D(e);enemies.splice(i,1)}
+ }
+ if(combatWorldMode&&objective&&!waveBreakUntil){setTextIfChanged(objective,(activeCombatWorld.toUpperCase())+' · WAVE '+combatWave+' · '+(waveRemaining+enemies.length)+' ENEMIES REMAINING · Defend the arena and survive.')}
+ else if(combatWorldMode&&waveBreakUntil){setTextIfChanged(objective,'WAVE '+combatWave+' CLEARED · NEXT WAVE IN '+Math.max(0,Math.ceil(waveBreakUntil-gameTime))+'s · Recover and prepare.')}
+}
 function updateShots(dt){for(let i=projectiles.length-1;i>=0;i--){const p=projectiles[i];p.mesh.position.addScaledVector(p.velocity,dt);p.life-=dt;let hit=false;for(let j=enemies.length-1;j>=0;j--){const e=enemies[j],dx=p.mesh.position.x-e.position.x,dy=p.mesh.position.y-(e.position.y+1),dz=p.mesh.position.z-e.position.z;if(dx*dx+dy*dy+dz*dz<.7225){e.userData.hp--;hit=true;if(e.userData.hp<=0){scene.remove(e);disposeObject3D(e);enemies.splice(j,1);kills++;coins+=10;ram+=5;scrap+=e.userData.big?3:1;gainPlayerXp(25);updateHud();toastMsg('+'+(e.userData.big?3:1)+' SCRAP · +5 RAM · +$10 · +25 XP')}break}}if(hit||p.life<=0){scene.remove(p.mesh);disposeObject3D(p.mesh,new Set());projectiles.splice(i,1)}}}
 
 /* Interactive desktop interface for the three in-world monitors. */
@@ -2030,8 +2115,10 @@ desktop.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=
 desktop.querySelector('#desktopClose').addEventListener('click',()=>{desktop.classList.remove('open');syncMenuScrollState();desktop.querySelector('#desktopTabs').style.display='flex';playUiTone(420)});
 document.getElementById('travelPlayerHome').addEventListener('click',()=>{closeWorldSelector();enterPlayerHome()});
 document.getElementById('travelEarthCity').addEventListener('click',()=>{closeWorldSelector();enterEarthCity()});
-document.getElementById('travelMars').addEventListener('click',()=>{closeWorldSelector();enterCombatWorld('mars')});
-document.getElementById('travelNeptune').addEventListener('click',()=>{closeWorldSelector();enterCombatWorld('neptune')});
+document.getElementById('travelMars').addEventListener('click',()=>{closeWorldSelector();enterCombatWorld('cruise')});
+document.getElementById('travelNeptune').addEventListener('click',()=>{closeWorldSelector();enterCombatWorld('submarine')});
+document.getElementById('travelAirship').addEventListener('click',()=>{closeWorldSelector();enterCombatWorld('airship')});
+document.getElementById('travelSubway').addEventListener('click',()=>{closeWorldSelector();enterCombatWorld('subway')});
 document.getElementById('travelWarehouse').addEventListener('click',()=>{closeWorldSelector();enterCombatWorld('warehouse')});
 document.getElementById('travelHomeBaseBoss').addEventListener('click',()=>{closeWorldSelector();enterCombatWorld('homebase_boss')});
 document.getElementById('worldSelectorClose').addEventListener('click',closeWorldSelector);
