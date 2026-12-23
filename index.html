@@ -276,6 +276,8 @@
       <div id="phoneStatus"><span>BLUUNBI MOBILE</span><span>● ● ●</span></div>
       <h2 id="phoneTitle">PLAYER PHONE</h2>
       <p id="phoneSubtitle">Your home-base companion. Open your settings, track your development, or recover from a camera-control glitch.</p>
+      <button class="phoneApp" id="phoneMap" type="button"><span class="appIcon">🧭</span><span>MAINLAND MAP<small>Find your location, landmarks and heading</small></span></button>
+      <section id="mapView" hidden><button id="mapBack" type="button" class="manualBack">← PHONE HOME</button><div class="manualCover"><div class="manualEyebrow">BLUUNBI MAINLAND · NAVIGATION</div><h3>FIELD<br>MAP</h3><p>YOUR POSITION AND FACING DIRECTION UPDATE LIVE</p></div><div id="mainlandMapWrap"><canvas id="mainlandMap" width="600" height="600" aria-label="Mainland map showing player position and direction"></canvas><div id="mapLegend">▲ YOU ARE HERE · ARROW SHOWS YOUR HEADING</div></div><div id="mapLocationText" class="desktopHint">Location: awaiting map data</div><div class="desktopCard"><strong>LANDMARKS</strong><p>Downtown Safe District · Forest Trails · Fort Bluunbi · Harbor · Subway · Airship Dock</p></div></section>
       <button class="phoneApp" id="phoneDevelopment" type="button"><span class="appIcon">◈</span><span>PLAYER DEVELOPMENT<small>Level, progress, collection and home growth</small></span></button>
       <button class="phoneApp" id="phoneManual" type="button"><span class="appIcon">▤</span><span>BLUUNBI'S MANUAL<small>Field guide · weapons · machines · companions · worlds</small></span></button>
       <section id="manualView" hidden>
@@ -316,6 +318,6 @@ window.addEventListener('unhandledrejection',function(e){
   panel.textContent='SCRIPT PROMISE ERROR\\n'+String(e.reason?.stack||e.reason||'Unknown promise error');
 });
 </script>
-<script type="module" src="game.js?v=mainland-openworld-20261223-1"></script>
+<script type="module" src="game.js?v=mainland-map-phone-20261223-1"></script>
 </body>
 </html>
