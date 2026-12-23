@@ -57,3 +57,18 @@ The root game is the live **BLUUNBI — Abandoned Warehouse Combat** build. Its 
 ## Known limitations of this recovery
 
 This snapshot preserves the tracked repository files at the stated commit. GitHub repository history also preserves earlier commits. It does not prove that the game has been newly tested on every device. External CDN dependencies (including Three.js) still require network access when running the game.
+
+
+## Mandatory change, recovery, and deployment process
+
+Use this process for every future game edit and recovery restore. This workflow is part of the recovery instructions and must be preserved in future recovery snapshots:
+
+1. Confirm the exact target repository and game before editing. Keep projects separate; never edit another game repo unless the user explicitly asks.
+2. Before a major change, create a new dated recovery snapshot. Never overwrite the original baseline or existing recovery copies.
+3. Make the requested edit in the correct source files, then inspect the changed files and check for errors, broken references, missing assets, and unintended duplicates.
+4. Commit the change to the intended branch and record the commit SHA.
+5. Check the GitHub Actions run(s) for that commit. A queued or running job is not complete; wait until every required deployment run is completed and inspect its conclusion.
+6. If a run fails, inspect its logs, fix the cause, recommit, and repeat the checks. Do not call the change live or complete while runs are pending or failed.
+7. After successful Actions runs, verify the deployed files/site and test the actual browser build where possible. If the browser still shows old content, investigate caching, script paths, and the live model; use cache-busting when needed.
+8. Report the result honestly, including any limits to verification. Share the live game link only after the deployment is confirmed successful.
+9. For restores, preserve file paths and binary assets, keep required workflows/runtime files, and verify the restored deployment using the same steps above.
