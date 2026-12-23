@@ -124,7 +124,7 @@ function makePerson(){
   };
   const pistol=makeCombatGun('glock19',.9),assaultRifle=combatWeapon,machineGun=makeCombatGun('mac10',1);
   const knife=new THREE.Group();const knifeBlade=new THREE.Mesh(new THREE.BoxGeometry(.075,.045,.48),mat(0xb9c8d2,.22,.85));knifeBlade.position.set(0,.035,-.22);knife.add(knifeBlade);const knifeHandle=new THREE.Mesh(new THREE.BoxGeometry(.09,.075,.2),mat(0x20252b,.72,.1));knifeHandle.position.set(0,-.015,.1);knife.add(knifeHandle);knifeBlade.castShadow=knifeHandle.castShadow=true;
-  g.userData={mascot:true,leftLeg,rightLeg,leftArm,rightArm,walkPhase:0,combatWeapon,combatGuns:{pistol,assaultRifle,machineGun,knife}};
+  g.userData={mascot:true,leftLeg,rightLeg,leftArm,rightArm,walkPhase:0,combatWeapon,combatGuns:{pistol,assaultRifle,machineGun,knife},shirtMaterial:shirt,pantsMaterial:pants,shoeMaterial:shoe};
   for(const gun of [pistol,assaultRifle,machineGun,knife]){gun.visible=false;g.add(gun)}
   scene.add(g);return g;
 }
@@ -1653,7 +1653,7 @@ function spawnEnemy(big=false,worldEvent=''){
  g.userData={hp:big?7:2,big,speed:big?1.05:1.55+(combatWave*.035),world:activeCombatWorld,worldEvent};enemies.push(g)
 }
 function shoot(){if(deathScreenOpen)return;if(equippedCombatWeapon==='knife'){knifeStrike();return}if(ammo<=0){if(!reloadUntil){reloadUntil=performance.now()+1450;playSfx('reload')}return}ammo--;updateHud();playWeaponSfx(equippedCombatWeapon);const rig=player.userData,gun=rig?.combatGuns?.[equippedCombatWeapon];const muzzleOffsets={assaultRifle:new THREE.Vector3(0,.015,-1.08),machineGun:new THREE.Vector3(0,.02,-.68),pistol:new THREE.Vector3(0,.02,-.34)};const origin=gun?gun.localToWorld(muzzleOffsets[equippedCombatWeapon].clone()):player.position.clone().add(new THREE.Vector3(0,1.4,0));const aimDirection=camera.getWorldDirection(new THREE.Vector3()).normalize();const aimPoint=camera.position.clone().addScaledVector(aimDirection,90);const direction=aimPoint.sub(origin).normalize();const spread=equippedCombatWeapon==='machineGun'?.012:equippedCombatWeapon==='pistol'?.002:.005;direction.x+=(Math.random()-.5)*spread;direction.y+=(Math.random()-.5)*spread;direction.z+=(Math.random()-.5)*spread;direction.normalize();const fast=equippedCombatWeapon==='pistol'?34:equippedCombatWeapon==='machineGun'?38:36;const mesh=new THREE.Mesh(new THREE.SphereGeometry(equippedCombatWeapon==='machineGun'?.055:.065,8,7),new THREE.MeshBasicMaterial({color:equippedCombatWeapon==='pistol'?0xffe7b2:0xffc86b}));mesh.position.copy(origin);scene.add(mesh);projectiles.push({mesh,velocity:direction.multiplyScalar(fast),life:1.65});const recoil=equippedCombatWeapon==='machineGun'?.026:equippedCombatWeapon==='pistol'?.018:.022;cameraPitch=THREE.MathUtils.clamp(cameraPitch+recoil,-.55,.55)}
-function knifeStrike(){const fx=Math.sin(yaw),fz=-Math.cos(yaw);let hit=null,best=2.35;for(const enemy of enemies){const dx=enemy.position.x-player.position.x,dz=enemy.position.z-player.position.z,distance=Math.hypot(dx,dz);if(distance<best&&distance>0&&(fx*dx+fz*dz)/distance>.15){best=distance;hit=enemy}}if(hit){hit.userData.hp-=2;if(hit.userData.hp<=0){scene.remove(hit);disposeObject3D(hit);enemies.splice(enemies.indexOf(hit),1);kills++;coins+=10;ram+=5;scrap+=hit.userData.big?3:1;if(livingWorldActivities)livingWorldActivities.enemyDefeated(hit);awardAchievement('first-kill','FIRST BLOOD');gainPlayerXp(25);toastMsg('KNIFE TAKEDOWN · +5 RAM · +$10')}else toastMsg('KNIFE HIT')}else toastMsg('KNIFE SWING');playUiTone(260);updateHud()}
+function knifeStrike(){const fx=Math.sin(yaw),fz=-Math.cos(yaw);let hit=null,best=2.35;for(const enemy of enemies){const dx=enemy.position.x-player.position.x,dz=enemy.position.z-player.position.z,distance=Math.hypot(dx,dz);if(distance<best&&distance>0&&(fx*dx+fz*dz)/distance>.15){best=distance;hit=enemy}}if(hit){hit.userData.hp-=2+(stationLevels.weapon||0)*.25;if(hit.userData.hp<=0){scene.remove(hit);disposeObject3D(hit);enemies.splice(enemies.indexOf(hit),1);kills++;coins+=10;ram+=5;scrap+=hit.userData.big?3:1;if(livingWorldActivities)livingWorldActivities.enemyDefeated(hit);awardAchievement('first-kill','FIRST BLOOD');gainPlayerXp(25);toastMsg('KNIFE TAKEDOWN · +5 RAM · +$10')}else toastMsg('KNIFE HIT')}else toastMsg('KNIFE SWING');playUiTone(260);updateHud()}
 function toastMsg(s){toast.textContent=s;clearTimeout(toastMsg.t);toastMsg.t=setTimeout(()=>toast.textContent='',2300)}
 function refreshBikeUnlockSign(){
   if(!bikeUnlockCtx||!bikeUnlockTexture)return;
@@ -1689,7 +1689,7 @@ function updateHud(){
   if(stats)stats.textContent='LEVEL '+playerLevel+' · XP '+playerXp+'/100 · KILLS '+kills+' · MONEY $'+coins+' · RAM '+ram;
 }
 function capturePlayerState(){
- return {playerLevel,playerXp,coins,ram,health,ammo,kills,yaw,position:{x:player.position.x,y:player.position.y,z:player.position.z},homeLevel,relationshipPoints,partnerType,scrap,bikeBuild:{...bikeBuild},stationLevels:{...stationLevels},ownedItems:[...ownedItems],earnedAchievements:[...earnedAchievements]};
+ return {playerLevel,playerXp,coins,ram,health,ammo,kills,yaw,equippedOutfit,position:{x:player.position.x,y:player.position.y,z:player.position.z},homeLevel,relationshipPoints,partnerType,scrap,bikeBuild:{...bikeBuild},stationLevels:{...stationLevels},ownedItems:[...ownedItems],earnedAchievements:[...earnedAchievements]};
 }
 function awardAchievement(id,label){
  if(earnedAchievements.includes(id))return;
@@ -1909,14 +1909,14 @@ function updateEnemies(dt){
  }
  for(let i=enemies.length-1;i>=0;i--){const e=enemies[i],dx=player.position.x-e.position.x,dz=player.position.z-e.position.z,dist=Math.hypot(dx,dz);
   if(dist>1.45){e.position.x+=dx/dist*e.userData.speed*dt;e.position.z+=dz/dist*e.userData.speed*dt}
-  else{const previousHealth=Math.ceil(health);health-=dt*(e.userData.big?9:5);if(Math.ceil(health)!==previousHealth)updateHud();if(health<=0){health=0;updateHud();showDeathScreen();break;}}
+  else{const previousHealth=Math.ceil(health);health-=dt*(e.userData.big?9:5)*Math.max(.55,1-(stationLevels.gear||0)*.055);if(Math.ceil(health)!==previousHealth)updateHud();if(health<=0){health=0;updateHud();showDeathScreen();break;}}
   e.lookAt(player.position.x,0,player.position.z);
   if(e.position.z>player.position.z+13){scene.remove(e);disposeObject3D(e);enemies.splice(i,1)}
  }
  if(combatWorldMode&&objective&&!waveBreakUntil){setTextIfChanged(objective,(activeCombatWorld.toUpperCase())+' · WAVE '+combatWave+' · '+(waveRemaining+enemies.length)+' ENEMIES REMAINING · Defend the arena and survive.')}
  else if(combatWorldMode&&waveBreakUntil){setTextIfChanged(objective,'WAVE '+combatWave+' CLEARED · NEXT WAVE IN '+Math.max(0,Math.ceil(waveBreakUntil-gameTime))+'s · Recover and prepare.')}
 }
-function updateShots(dt){for(let i=projectiles.length-1;i>=0;i--){const p=projectiles[i];p.mesh.position.addScaledVector(p.velocity,dt);p.life-=dt;let hit=false;for(let j=enemies.length-1;j>=0;j--){const e=enemies[j],dx=p.mesh.position.x-e.position.x,dy=p.mesh.position.y-(e.position.y+1),dz=p.mesh.position.z-e.position.z;if(dx*dx+dy*dy+dz*dz<.7225){e.userData.hp--;hit=true;if(e.userData.hp<=0){scene.remove(e);disposeObject3D(e);enemies.splice(j,1);kills++;coins+=10;ram+=5;scrap+=e.userData.big?3:1;if(livingWorldActivities)livingWorldActivities.enemyDefeated(e);awardAchievement('first-kill','FIRST BLOOD');gainPlayerXp(25);updateHud();toastMsg('+'+(e.userData.big?3:1)+' SCRAP · +5 RAM · +$10 · +25 XP')}break}}if(hit||p.life<=0){scene.remove(p.mesh);disposeObject3D(p.mesh,new Set());projectiles.splice(i,1)}}}
+function updateShots(dt){for(let i=projectiles.length-1;i>=0;i--){const p=projectiles[i];p.mesh.position.addScaledVector(p.velocity,dt);p.life-=dt;let hit=false;for(let j=enemies.length-1;j>=0;j--){const e=enemies[j],dx=p.mesh.position.x-e.position.x,dy=p.mesh.position.y-(e.position.y+1),dz=p.mesh.position.z-e.position.z;if(dx*dx+dy*dy+dz*dz<.7225){e.userData.hp-=1+(stationLevels.weapon||0)*.18;hit=true;if(e.userData.hp<=0){scene.remove(e);disposeObject3D(e);enemies.splice(j,1);kills++;coins+=10;ram+=5;scrap+=e.userData.big?3:1;if(livingWorldActivities)livingWorldActivities.enemyDefeated(e);awardAchievement('first-kill','FIRST BLOOD');gainPlayerXp(25);updateHud();toastMsg('+'+(e.userData.big?3:1)+' SCRAP · +5 RAM · +$10 · +25 XP')}break}}if(hit||p.life<=0){scene.remove(p.mesh);disposeObject3D(p.mesh,new Set());projectiles.splice(i,1)}}}
 
 /* Interactive desktop interface for the three in-world monitors. */
 const desktop=document.createElement('div');
@@ -1957,6 +1957,14 @@ document.getElementById('gameRoot').appendChild(desktop);
 const desktopContent=desktop.querySelector('#desktopContent');
 let desktopTab=0;
 const ownedItems=[];
+let equippedOutfit='BLUUNBI STANDARD';
+function equipOutfit(name){
+ if(name!=='BLUUNBI STANDARD'&&!ownedItems.includes(name)){toastMsg('OUTFIT NOT OWNED');return false;}
+ const palettes={'BLUUNBI STANDARD':[0x087cff,0x20252b,0x111316],'Field Jacket':[0x42624c,0x252e27,0x171b18],'Explorer Boots':[0x087cff,0x20252b,0xa77a43],'Silver Emblem':[0x8797a8,0x252a31,0x171b20]};
+ const colors=palettes[name]||palettes['BLUUNBI STANDARD'];
+ player.userData.shirtMaterial.color.setHex(colors[0]);player.userData.pantsMaterial.color.setHex(colors[1]);player.userData.shoeMaterial.color.setHex(colors[2]);equippedOutfit=name;toastMsg(name.toUpperCase()+' EQUIPPED');playSfx('reward');
+ try{runtimeSystems.saveSystem.save(capturePlayerState(),true)}catch(_){}return true;
+}
 const shopCatalog=[
 {name:'Field Jacket',price:35,description:'A rugged outfit for the road.',category:'Gear',machine:'gear',level:1,machineLevel:1},
 {name:'Explorer Boots',price:25,description:'Built for long journeys.',category:'Gear',machine:'gear',level:13,machineLevel:1},
@@ -2127,7 +2135,8 @@ function showStation(kind){
   if(kind==='wardrobe'){
     desktop.querySelector('#desktopTitle').textContent='BLUUNBI ROOM / WARDROBE';
     const clothing=shopCatalog.filter(item=>item.category==='Gear'&&ownedItems.includes(item.name));
-    desktopContent.innerHTML='<div class="desktopCard"><strong>YOUR CLOSET</strong><p>Clothing and gear you purchase in the Shop will be stored here for changing before you head out.</p></div><div class="desktopCard"><strong>OWNED CLOTHING & GEAR</strong><p>'+(clothing.length?clothing.map(item=>item.name).join(' · '):'No clothing owned yet. Visit the Shop to buy your first outfit pieces.')+'</p></div><div class="desktopHint">Changing the character model into purchased outfits is not connected yet.</div>';
+    desktopContent.innerHTML='<div class="desktopCard"><strong>YOUR OUTFIT</strong><p>Currently equipped: '+equippedOutfit+'. Your purchased gear can now change your character colors.</p><button class="desktopAction" data-equip-outfit="BLUUNBI STANDARD">EQUIP STANDARD BLUE</button></div><div class="desktopCard"><strong>OWNED CLOTHING & GEAR</strong>'+(clothing.length?clothing.map(item=>'<div class="desktopRow"><span>'+item.name+'</span><button class="desktopAction" data-equip-outfit="'+item.name+'">'+(equippedOutfit===item.name?'EQUIPPED':'EQUIP')+'</button></div>').join(''):'<p>No clothing owned yet. Buy Field Jacket, Explorer Boots or Silver Emblem from the Shop to unlock outfit styles.</p>')+'</div>';
+    desktopContent.querySelectorAll('[data-equip-outfit]').forEach(button=>button.addEventListener('click',()=>{equipOutfit(button.dataset.equipOutfit);showStation('wardrobe')}));
     return;
   }
   if(kind==='weapon'){
@@ -2568,6 +2577,7 @@ if(restoredState){
   if(Number.isFinite(restoredState.homeLevel))homeLevel=Math.max(1,restoredState.homeLevel);
   if(Number.isFinite(restoredState.relationshipPoints))relationshipPoints=THREE.MathUtils.clamp(restoredState.relationshipPoints,0,120);
   if(restoredState.partnerType==='girlfriend'||restoredState.partnerType==='boyfriend')partnerType=restoredState.partnerType;
+  if(!legacyDeveloperSave&&typeof restoredState.equippedOutfit==='string')equipOutfit(restoredState.equippedOutfit);
   if(!legacyDeveloperSave&&Array.isArray(restoredState.ownedItems)){ownedItems.splice(0,ownedItems.length,...restoredState.ownedItems.filter(x=>typeof x==='string'))}
   if(!legacyDeveloperSave&&Array.isArray(restoredState.earnedAchievements))earnedAchievements=restoredState.earnedAchievements.filter(x=>typeof x==='string');
   if(!legacyDeveloperSave&&Number.isFinite(restoredState.scrap))scrap=Math.max(0,restoredState.scrap);
