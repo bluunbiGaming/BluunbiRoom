@@ -87,7 +87,7 @@ export function createLivingWorldActivities({ THREE, root, worldId, player, onRe
     if (worldId === 'submarine') {
       if (completed.has('SUBMARINE REPAIRS')) { onToast('HULL PRESSURE STABLE · ALL LEAKS SEALED'); return true; }
       submarineRepairs++; playSfx('interact');
-      if (submarineRepairs >= 3) reward('SUBMARINE REPAIR CREW', 130, 100, 110, 6);
+      if (submarineRepairs >= 3) { reward('SUBMARINE REPAIR CREW', 130, 100, 110, 6); completed.add('SUBMARINE REPAIRS'); }
       else onToast('LEAK SEALED · ' + submarineRepairs + ' / 3 · NEXT PRESSURE VALVE');
       return true;
     }
