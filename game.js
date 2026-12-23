@@ -1740,7 +1740,7 @@ function startGame(){
     updateRoomActionPrompt();
     objective.textContent='TEST ROOM · This room is your machine-testing space. Use the transporter to visit Player Home for regular gameplay.';
     if(startButton)startButton.disabled=true;
-    toastMsg('ENTERING HOME BASE');enterPlayerHome();
+    toastMsg('SPAWNING AT AIRSHIP · CHARACTER & GUN TEST');enterCombatWorld('airship');
   }catch(error){
     console.error('BLUUNBI ROOM failed to start:',error);
     if(startButton){startButton.disabled=false;startButton.textContent='TRY AGAIN';}
