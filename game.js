@@ -160,14 +160,14 @@ function applyCombatWeaponPose(){
  }
  if(combatWorldMode){rig.leftArm.rotation.set(1.18,0,.12);rig.rightArm.rotation.set(1.18,0,-.12)}
 }
-function dodge(side){if(!combatWorldMode||seated||performance.now()<dodgeCooldownUntil)return;const right=new THREE.Vector3(Math.cos(yaw),0,Math.sin(yaw));dodgeVelocity.copy(right.multiplyScalar(side*19));dodgeSide=side;dodgeTime=dodgeDuration;dodgeWindGroup.visible=true;dodgeWindGroup.rotation.set(0,0,0);dodgeCooldownUntil=performance.now()+620;toastMsg(side<0?'DODGE LEFT':'DODGE RIGHT');playSfx('dodge')}
+function dodge(side){if(!combatWorldMode||seated||performance.now()<dodgeCooldownUntil)return;const right=new THREE.Vector3(Math.cos(yaw),0,Math.sin(yaw));dodgeVelocity.copy(right.multiplyScalar(side*27));dodgeSide=side;dodgeTime=dodgeDuration;dodgeWindGroup.visible=true;dodgeWindGroup.rotation.set(0,0,0);dodgeCooldownUntil=performance.now()+620;toastMsg(side<0?'DODGE LEFT':'DODGE RIGHT');playSfx('dodge')}
 function selectCombatWeapon(name){
  if(!combatWorldMode||!combatWeaponStats[name])return;
  equippedCombatWeapon=name;maxAmmo=combatWeaponStats[name].ammo;ammo=maxAmmo;reloadUntil=0;attackBtn.textContent=name==='knife'?'SLASH':'SHOOT';applyCombatWeaponPose();updateHud();
  document.querySelectorAll('[data-combat-weapon]').forEach(button=>button.classList.toggle('selected',button.dataset.combatWeapon===name));
  toastMsg(combatWeaponStats[name].label+' EQUIPPED');playUiTone(720);
 }
-let yaw=0,moveX=0,moveY=0,cameraMoveX=0,cameraMoveY=0,cameraPitch=0,started=false,outside=false,attackHeld=false,dodgeVelocity=new THREE.Vector3(),dodgeCooldownUntil=0,dodgeTime=0,dodgeDuration=.38,dodgeSide=1,coins=125,ram=250,kills=0,health=120,energy=100,ammo=30,maxAmmo=30,reloadUntil=0,lastShot=0,fireTime=0,gameTime=0;
+let yaw=0,moveX=0,moveY=0,cameraMoveX=0,cameraMoveY=0,cameraPitch=0,started=false,outside=false,attackHeld=false,dodgeVelocity=new THREE.Vector3(),dodgeCooldownUntil=0,dodgeTime=0,dodgeDuration=.30,dodgeSide=1,coins=125,ram=250,kills=0,health=120,energy=100,ammo=30,maxAmmo=30,reloadUntil=0,lastShot=0,fireTime=0,gameTime=0;
 let worldBuilt=false;
 let combatWave=0,waveRemaining=0,waveSpawnCooldown=0,waveBreakUntil=0;
 // Public-player defaults: progression and currency are earned normally. Developer tools must stay separate from player saves.
@@ -1772,7 +1772,7 @@ function movePerson(obj,dt){
   if(v.lengthSq()>1)v.normalize();
   const bikeBonus=bikeBuild.frame&&bikeBuild.engine&&bikeBuild.wheels?1.65:1;const speed=(combatWorldMode?4.4:3.2)*moveSpeedMultiplier*bikeBonus*(isHoverboarding?2.15:1);energy=maxEnergy;
   const previousX=player.position.x,previousZ=player.position.z;
-  if(!seated){player.position.addScaledVector(v,speed*dt);if(dodgeVelocity.lengthSq()>.01){player.position.addScaledVector(dodgeVelocity,dt);dodgeVelocity.multiplyScalar(Math.exp(-dt*8.2))}else dodgeVelocity.set(0,0,0);dodgeTime=Math.max(0,dodgeTime-dt);if(dodgeTime<=0)dodgeWindGroup.visible=false}
+  if(!seated){player.position.addScaledVector(v,speed*dt);if(dodgeVelocity.lengthSq()>.01){player.position.addScaledVector(dodgeVelocity,dt);dodgeVelocity.multiplyScalar(Math.exp(-dt*6.8))}else dodgeVelocity.set(0,0,0);dodgeTime=Math.max(0,dodgeTime-dt);if(dodgeTime<=0)dodgeWindGroup.visible=false}
   if(inputAmount>.12&&!isHoverboarding){sfxStepTimer-=dt;if(sfxStepTimer<=0){playSfx('footstep');sfxStepTimer=.39}}else sfxStepTimer=0;
   // Solid furniture collision in the starting room. Resolve axes separately
   // so the player can slide along the edges of the desk and bed.
