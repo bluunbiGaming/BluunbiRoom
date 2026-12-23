@@ -1182,7 +1182,7 @@ function buildPlayerHome(){
   playerHomeRoot=new THREE.Group();playerHomeRoot.name='BLUUNBI_MAIN_HOME_BASE';scene.add(playerHomeRoot);
   const mat=(color,roughness=.9,metalness=0,emissive=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness,emissive,emissiveIntensity:1});
   const wood=[mat(0x80502e),mat(0x956039),mat(0x704326),mat(0xa06b3e)];
-  const wall=mat(0x172534,.72,.22),trim=mat(0x354b5d,.4,.55),dark=mat(0x101a25,.35,.55),glow=new THREE.MeshStandardMaterial({color:0x62eaff,emissive:0x087e9b,emissiveIntensity:1.8,metalness:.5,roughness:.2);
+  const wall=mat(0x172534,.72,.22),trim=mat(0x354b5d,.4,.55),dark=mat(0x101a25,.35,.55),glow=new THREE.MeshStandardMaterial({color:0x62eaff,emissive:0x087e9b,emissiveIntensity:1.8,metalness:.5,roughness:.2});
   const add=(geometry,material,x,y,z,parent=playerHomeRoot)=>{const m=new THREE.Mesh(geometry,material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m};
   for(let i=0;i<38;i++)add(new THREE.BoxGeometry(76,.22,1.98),wood[i%wood.length],0,-.16,-36.1+i*1.95);
   add(new THREE.BoxGeometry(77,.35,1.1),trim,0,-.18,-37.1);add(new THREE.BoxGeometry(77,.35,1.1),trim,0,-.18,37.1);
