@@ -1,6 +1,7 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { createRuntimeSystems } from './runtime-systems.js';
 import { createLivingWorldActivities } from './living-worlds.js';
+import { buildMainlandWorld } from './mainland-world.js';
 
 const host=document.getElementById('scene'),stats=document.getElementById('stats'),objective=document.getElementById('objective');
 const controls=document.getElementById('controls'),gameRoot=document.getElementById('gameRoot');
@@ -1209,26 +1210,28 @@ function buildPlayerHome(){
   // Five large, walk-through destination portals arranged side-by-side across the back of the home base.
   playerHomePortals=[];
   const destinations=[
+    {id:'mainland',name:'BLUUNBI MAINLAND · OPEN WORLD',color:0x7bff9a,glow:0x126a38},
     {id:'warehouse',name:'WAREHOUSE WORLD',color:0x55dfff,glow:0x087e9b},
     {id:'cruise',name:'CRUISE SHIP / FERRY',color:0x56f5d1,glow:0x087e78},
     {id:'submarine',name:'SUBMARINE',color:0x4c9dff,glow:0x104eb8},
     {id:'airship',name:'HOT AIR BALLOON / AIRSHIP',color:0xffc36b,glow:0x9b5410},
     {id:'subway',name:'SUBWAY CAR',color:0xff6d91,glow:0x9b1745}
   ];
-  const portalX=[-28,-14,0,14,28],portalZ=-28.2;
+  const portalX=[-35,-21,-7,7,21,35],portalZ=-28.2;
   destinations.forEach((destination,index)=>{
     const portal=new THREE.Group();portal.name='HOME_DESTINATION_PORTAL_'+destination.id;portal.position.set(portalX[index],0,portalZ);portal.userData.destinationId=destination.id;portal.userData.destinationName=destination.name;playerHomeRoot.add(portal);
     const portalGlow=new THREE.MeshStandardMaterial({color:destination.color,emissive:destination.glow,emissiveIntensity:2.1,metalness:.38,roughness:.2});
     const portalDark=mat(0x101a25,.32,.65),portalMetal=mat(0x536b79,.28,.72);
-    add(new THREE.BoxGeometry(.72,8.8,.85),portalMetal,-3.25,4.4,0,portal);
-    add(new THREE.BoxGeometry(.72,8.8,.85),portalMetal,3.25,4.4,0,portal);
-    add(new THREE.BoxGeometry(7.2,.75,.9),portalMetal,0,8.55,0,portal);
-    add(new THREE.BoxGeometry(6.45,.28,.62),portalGlow,0,8.05,0,portal);
-    const ring=add(new THREE.TorusGeometry(2.85,.22,16,72),portalGlow,0,4.35,-.18,portal);
-    const innerRing=add(new THREE.TorusGeometry(2.52,.075,10,72),portalGlow,0,4.35,-.12,portal);
-    const core=add(new THREE.CircleGeometry(2.48,64),new THREE.MeshBasicMaterial({color:destination.color,transparent:true,opacity:.25,side:THREE.DoubleSide,depthWrite:false}),0,4.35,-.24,portal);
-    const pad=add(new THREE.CylinderGeometry(3.65,3.85,.3,48),portalDark,0,.04,0,portal);
-    const padRing=add(new THREE.TorusGeometry(3.25,.12,12,64),portalGlow,0,.22,0,portal);padRing.rotation.x=Math.PI/2;
+    const portalWidth=destination.id==='mainland'?13.5:7.2,portalHeight=destination.id==='mainland'?10.2:8.8,portalSide=destination.id==='mainland'?6.2:3.25,portalTop=destination.id==='mainland'?10.0:8.55;
+    add(new THREE.BoxGeometry(.9,portalHeight,.95),portalMetal,-portalSide,portalHeight/2,0,portal);
+    add(new THREE.BoxGeometry(.9,portalHeight,.95),portalMetal,portalSide,portalHeight/2,0,portal);
+    add(new THREE.BoxGeometry(portalWidth,.85,.95),portalMetal,0,portalTop,0,portal);
+    add(new THREE.BoxGeometry(portalWidth-.8,.3,.65),portalGlow,0,portalTop-.55,0,portal);
+    const ring=add(new THREE.TorusGeometry(destination.id==='mainland'?5.2:2.85,.22,16,72),portalGlow,0,destination.id==='mainland'?5.0:4.35,-.18,portal);
+    const innerRing=add(new THREE.TorusGeometry(destination.id==='mainland'?4.75:2.52,.075,10,72),portalGlow,0,destination.id==='mainland'?5.0:4.35,-.12,portal);
+    const core=add(new THREE.CircleGeometry(destination.id==='mainland'?4.7:2.48,64),new THREE.MeshBasicMaterial({color:destination.color,transparent:true,opacity:.25,side:THREE.DoubleSide,depthWrite:false}),0,destination.id==='mainland'?5.0:4.35,-.24,portal);
+    const pad=add(new THREE.CylinderGeometry(destination.id==='mainland'?6.8:3.65,destination.id==='mainland'?7.0:3.85,.3,48),portalDark,0,.04,0,portal);
+    const padRing=add(new THREE.TorusGeometry(destination.id==='mainland'?6.0:3.25,.12,12,64),portalGlow,0,.22,0,portal);padRing.rotation.x=Math.PI/2;
     for(const side of [-1,1]){const beacon=new THREE.PointLight(destination.color,2.1,17);beacon.position.set(side*3.1,5,0);portal.add(beacon)}
     const labelCanvas=document.createElement('canvas');labelCanvas.width=1024;labelCanvas.height=190;const labelCtx=labelCanvas.getContext('2d');
     labelCtx.fillStyle='#071522';labelCtx.fillRect(0,0,1024,190);labelCtx.strokeStyle='#'+destination.color.toString(16).padStart(6,'0');labelCtx.lineWidth=8;labelCtx.strokeRect(8,8,1008,174);
@@ -1528,6 +1531,7 @@ function buildOutside(){
 
 function buildCombatWorld(id){
  if(combatWorldRoot)scene.remove(combatWorldRoot);combatWorldRoot=new THREE.Group();scene.add(combatWorldRoot);const r=combatWorldRoot;
+ if(id==='mainland'){scene.background=new THREE.Color(0x8bbde0);scene.fog=new THREE.Fog(0x8bbde0,100,310);buildMainlandWorld(THREE,r);combatReturnPoint.set(0,0,12);return;}
  if(id==='homebase_boss'){
   // Duplicate the complete home-base scene as a separate combat destination.
   // Clone only the home-base objects so the live home remains untouched.
