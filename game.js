@@ -1904,7 +1904,7 @@ function updateEnemies(dt){
   const bossWave=combatWave%5===0&&waveRemaining===1;spawnEnemy(bossWave);waveRemaining--;waveSpawnCooldown=gameTime+(bossWave?1.8:.82);
  }
  if(waveRemaining===0&&enemies.length===0){
-  if(!waveBreakUntil){waveBreakUntil=gameTime+8;const waveMoney=35+combatWave*5,waveRam=20+combatWave*3,waveXp=35+combatWave*5;coins+=waveMoney;ram+=waveRam;gainPlayerXp(waveXp);awardAchievement('first-wave','FIRST WAVE CLEARED');if(combatWave===5)awardAchievement('wave-five','WAVE FIVE SURVIVOR');updateHud();runtimeSystems.saveSystem.save(capturePlayerState(),true);toastMsg('WAVE '+combatWave+' CLEARED · +
+   if(!waveBreakUntil){waveBreakUntil=gameTime+8;const waveMoney=35+combatWave*5,waveRam=20+combatWave*3,waveXp=35+combatWave*5;coins+=waveMoney;ram+=waveRam;gainPlayerXp(waveXp);awardAchievement('first-wave','FIRST WAVE CLEARED');if(combatWave===5)awardAchievement('wave-five','WAVE FIVE SURVIVOR');updateHud();runtimeSystems.saveSystem.save(capturePlayerState(),true);toastMsg('WAVE BONUS AWARDED');}
   if(gameTime>=waveBreakUntil){combatWave++;waveRemaining=5+Math.min(15,combatWave*2);waveBreakUntil=0;waveSpawnCooldown=gameTime+1.5;health=Math.min(maxHealth,health+12);energy=Math.min(100,energy+18);updateHud();toastMsg('WAVE '+combatWave+' INCOMING · +12 HEALTH');}
  }
  for(let i=enemies.length-1;i>=0;i--){const e=enemies[i],dx=player.position.x-e.position.x,dz=player.position.z-e.position.z,dist=Math.hypot(dx,dz);
@@ -2576,18 +2576,6 @@ if(restoredState){
   refreshHomeLevelUnlocks();
 }
 updateHud();requestAnimationFrame(animate);
-+waveMoney+' · +'+waveRam+' RAM · +'+waveXp+' XP');}
-  if(gameTime>=waveBreakUntil){combatWave++;waveRemaining=5+Math.min(15,combatWave*2);waveBreakUntil=0;waveSpawnCooldown=gameTime+1.5;health=Math.min(maxHealth,health+12);energy=Math.min(100,energy+18);updateHud();toastMsg('WAVE '+combatWave+' INCOMING · +12 HEALTH');}
- }
- for(let i=enemies.length-1;i>=0;i--){const e=enemies[i],dx=player.position.x-e.position.x,dz=player.position.z-e.position.z,dist=Math.hypot(dx,dz);
-  if(dist>1.45){e.position.x+=dx/dist*e.userData.speed*dt;e.position.z+=dz/dist*e.userData.speed*dt}
-  else{const previousHealth=Math.ceil(health);health-=dt*(e.userData.big?9:5);if(Math.ceil(health)!==previousHealth)updateHud();if(health<=0){health=0;updateHud();showDeathScreen();break;}}
-  e.lookAt(player.position.x,0,player.position.z);
-  if(e.position.z>player.position.z+13){scene.remove(e);disposeObject3D(e);enemies.splice(i,1)}
- }
- if(combatWorldMode&&objective&&!waveBreakUntil){setTextIfChanged(objective,(activeCombatWorld.toUpperCase())+' · WAVE '+combatWave+' · '+(waveRemaining+enemies.length)+' ENEMIES REMAINING · Defend the arena and survive.')}
- else if(combatWorldMode&&waveBreakUntil){setTextIfChanged(objective,'WAVE '+combatWave+' CLEARED · NEXT WAVE IN '+Math.max(0,Math.ceil(waveBreakUntil-gameTime))+'s · Recover and prepare.')}
-}
 function updateShots(dt){for(let i=projectiles.length-1;i>=0;i--){const p=projectiles[i];p.mesh.position.addScaledVector(p.velocity,dt);p.life-=dt;let hit=false;for(let j=enemies.length-1;j>=0;j--){const e=enemies[j],dx=p.mesh.position.x-e.position.x,dy=p.mesh.position.y-(e.position.y+1),dz=p.mesh.position.z-e.position.z;if(dx*dx+dy*dy+dz*dz<.7225){e.userData.hp--;hit=true;if(e.userData.hp<=0){scene.remove(e);disposeObject3D(e);enemies.splice(j,1);kills++;coins+=10;ram+=5;scrap+=e.userData.big?3:1;if(livingWorldActivities)livingWorldActivities.enemyDefeated(e);awardAchievement('first-kill','FIRST BLOOD');gainPlayerXp(25);updateHud();toastMsg('+'+(e.userData.big?3:1)+' SCRAP · +5 RAM · +$10 · +25 XP')}break}}if(hit||p.life<=0){scene.remove(p.mesh);disposeObject3D(p.mesh,new Set());projectiles.splice(i,1)}}}
 
 /* Interactive desktop interface for the three in-world monitors. */
