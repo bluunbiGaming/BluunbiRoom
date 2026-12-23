@@ -154,9 +154,9 @@ function applyCombatWeaponPose(){
   gun.visible=!!combatWorldMode;
   if(name===equippedCombatWeapon){gun.position.set(name==='knife'?.42:0,name==='knife'?1.02:1.12,name==='knife'?.03:-.72);gun.rotation.set(0,name==='knife'?-.18:0,name==='knife'?.95:0)}
   else if(name==='knife'){gun.position.set(.42,.88,.16);gun.rotation.set(0,Math.PI,.75)}
-  else if(name==='pistol'){gun.position.set(.38,.88,.18);gun.rotation.set(0,Math.PI,0)}
+  else if(name==='pistol'){gun.position.set(.24,1.02,.31);gun.rotation.set(Math.PI/2,Math.PI,.52)}
   else if(name==='assaultRifle'){gun.position.set(-.22,1.02,.27);gun.rotation.set(Math.PI/2,Math.PI,.38)}
-  else{gun.position.set(.34,1.34,.25);gun.rotation.set(0,Math.PI,-Math.PI/2)}
+  else{gun.position.set(.34,1.08,.29);gun.rotation.set(Math.PI/2,Math.PI,-.62)}
  }
  if(combatWorldMode){rig.leftArm.rotation.set(1.18,0,.12);rig.rightArm.rotation.set(1.18,0,-.12)}
 }
