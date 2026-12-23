@@ -1,0 +1,59 @@
+# MAIN SHOOTER MECHANIC GAMES — RECOVERY
+
+**Recovery snapshot created:** 2026-12-23  
+**Repository:** https://github.com/bluunbiGaming/BluunbiRoom  
+**Browser game:** https://bluunbigaming.github.io/BluunbiRoom/  
+**Source commit captured:** 0fc2eaf773898f96d679a09e4cde23878050ffd8  
+**Game implementation commit:** a0fc920baf9628d7bbe9b8938d5f038169d24c32
+
+## What this recovery contains
+
+The `snapshot-2026-12-23/` folder is a full repository-tree snapshot of every tracked file at the source commit above. It includes the root playable game and all other tracked files, assets, archives, configuration, and workflows. The existing `Gun-Mechanics/` folder is preserved inside the snapshot as well; it is a separate reference copy and must not be confused with the root live game.
+
+The root game is the live **BLUUNBI — Abandoned Warehouse Combat** build. Its systems include:
+- Third-person player character and follow camera.
+- Desktop and mobile input, including mobile movement joystick and camera controls.
+- Dodge movement and combat actions.
+- Weapon handling, aiming, shooting, enemies, health/ammo HUD, and progression.
+- Warehouse scene and world/game interface.
+- Shared runtime support in `runtime-systems.js`.
+- GitHub Pages deployment workflow in `.github/workflows/static.yml`.
+
+## Recovery rules
+
+1. Keep this project in `bluunbiGaming/BluunbiRoom`. Do not copy changes into SquadWatch, MainHOTEL-LAST-FLOOR, Bluunbi-Room, or other repositories unless explicitly asked.
+2. Before major changes, create a new dated snapshot folder under this recovery directory. Never overwrite this baseline.
+3. Restore the root game from the snapshot by copying the snapshot's root files and folders back to the repository root, preserving paths and binary files. Do not copy the contents of `snapshot-2026-12-23/Gun-Mechanics/` over the root game; that folder is a separate preserved reference copy.
+4. Keep the GitHub Pages workflow and required runtime files. The workflow deploys the repository root (`path: '.'`).
+5. Verify the actual live browser build after every deployment. A successful commit alone does not prove the browser has loaded the new build.
+
+## GitHub connection and deployment incident log
+
+### Incident: shirt remained red after first blue change
+- The GitHub connection was working: repository files and commits were readable/writable.
+- The root `game.js` player shirt material was changed from red to blue in commit `3f20fd3ab6849976df0bdc7596824701cc365171`.
+- GitHub Actions reported the Pages deployment successful, but the user's mobile screenshot still showed a red shirt.
+- The first blue source edit was therefore not treated as proof of a successful visual result. The live browser display had not yet been verified, and caching / stale script delivery was suspected.
+
+### Corrective update: brighter blue plus cache-busting
+- Root `game.js` shirt material was changed to vivid blue `0x087cff` and its comment updated in commit `a0fc920baf9628d7bbe9b8938d5f038169d24c32`.
+- Root `index.html` script URL was changed to `game.js?v=warehouse-shirt-blue-20261223-2` in commit `0fc2eaf773898f96d679a09e4cde23878050ffd8` to force a fresh script request.
+- The corresponding GitHub Pages Actions run `51326576990` initially showed `queued`, then later completed with `success`.
+- The user then confirmed: "Ok yea we are back."
+
+## Troubleshooting checklist for future connection/deployment issues
+
+1. Confirm the target repository is exactly `bluunbiGaming/BluunbiRoom` and the branch is `main`.
+2. Fetch the exact source file from GitHub and inspect the intended code change. Do not infer from a previous assistant message.
+3. Confirm the commit SHA contains the expected change.
+4. Check GitHub Actions for the commit. `queued` means waiting for a runner; it is not a failure. Wait for `completed` and inspect `conclusion`.
+5. If Actions fails, inspect the job steps and logs before editing more files.
+6. If Actions succeeds but the browser still shows old behavior, check the deployed page URL, script path, cache, and whether the visible character is actually using the edited model/material.
+7. Use a cache-busting query string on the script URL when necessary; increment it for each new version.
+8. Reopen the game in a fresh tab or reload after deployment. Ask for a screenshot if the visual result still differs.
+9. Never claim a visual fix is confirmed until the live browser display is checked by the user or an actual browser test.
+10. Avoid broad color replacements: the game contains other red materials for UI, enemies, and environment that are not the player's shirt.
+
+## Known limitations of this recovery
+
+This snapshot preserves the tracked repository files at the stated commit. GitHub repository history also preserves earlier commits. It does not prove that the game has been newly tested on every device. External CDN dependencies (including Three.js) still require network access when running the game.
