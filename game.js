@@ -2572,7 +2572,7 @@ if(restoredState){
   if(Array.isArray(restoredState.ownedItems)){ownedItems.splice(0,ownedItems.length,...restoredState.ownedItems.filter(x=>typeof x==='string'))}
   if(Array.isArray(restoredState.earnedAchievements))earnedAchievements=restoredState.earnedAchievements.filter(x=>typeof x==='string');
   if(Number.isFinite(restoredState.scrap))scrap=Math.max(0,restoredState.scrap);
-  if(restoredState.stationLevels&&typeof restoredState.stationLevels==='object')for(const key of Object.keys(stationLevels))if(Number.isFinite(restoredState.stationLevels[key]))stationLevels[key]=THREE.MathUtils.clamp(restoredState.stationLevels[key],0,11);
+  if(!legacyDeveloperSave&&restoredState.stationLevels&&typeof restoredState.stationLevels==='object')for(const key of Object.keys(stationLevels))if(Number.isFinite(restoredState.stationLevels[key]))stationLevels[key]=THREE.MathUtils.clamp(restoredState.stationLevels[key],0,11);
   if(restoredState.bikeBuild&&typeof restoredState.bikeBuild==='object')for(const key of Object.keys(bikeBuild))bikeBuild[key]=!!restoredState.bikeBuild[key];
   refreshHomeLevelUnlocks();
 }
