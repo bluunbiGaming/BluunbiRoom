@@ -1133,7 +1133,7 @@ function buildSkyBalcony(){
 }
 const cityDayColor=new THREE.Color(0x9bb9ca),cityNightColor=new THREE.Color(0x18283c),cityBackgroundColor=new THREE.Color();
 let cityWorldMode=false,cityWorldRoot=null,cityCars=[],cityPedestrians=[],cityStreetLights=[],cityReturnPoint=new THREE.Vector3(9.2,0,3.5),cityLightsNightState=null;
-let playerHomeMode=false,playerHomeRoot=null,playerHomeReturnPoint=new THREE.Vector3(0,0,-22),playerHomeShopTerminal=null,playerHomeTransporter=null,playerHomePlacement=null,playerHomePlacedObjects=[],playerHomePlacementYaw=0,playerHomeGroundPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),playerHomeRaycaster=new THREE.Raycaster(),playerHomePointer=new THREE.Vector2();
+let playerHomeMode=false,playerHomeRoot=null,playerHomeReturnPoint=new THREE.Vector3(0,0,-22),playerHomeShopTerminal=null,playerHomeTransporter=null,playerHomePortals=[],playerHomePlacement=null,playerHomePlacedObjects=[],playerHomePlacementYaw=0,playerHomeGroundPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),playerHomeRaycaster=new THREE.Raycaster(),playerHomePointer=new THREE.Vector2();
 let combatWorldMode=false,activeCombatWorld='',combatWorldRoot=null,combatReturnPoint=new THREE.Vector3(0,0,3.5);
 let bossRoomCountdownUntil=0,bossRoomBreached=false,bossRoomTimerEl=document.getElementById('bossRoomTimer');
 let shootingRangeGate=null,shootingRangeUnlocked=false;
@@ -1202,15 +1202,42 @@ function buildPlayerHome(){
   const keyboard=new THREE.Mesh(new THREE.BoxGeometry(.85,.045,.28),mat(0x9baab3,.3));keyboard.position.set(0,1.01,.32);terminal.add(keyboard);
   const shopCanvas=document.createElement('canvas');shopCanvas.width=512;shopCanvas.height=180;const shopCtx=shopCanvas.getContext('2d');shopCtx.fillStyle='#071522';shopCtx.fillRect(0,0,512,180);shopCtx.fillStyle='#83edff';shopCtx.font='bold 48px Arial';shopCtx.textAlign='center';shopCtx.fillText('HOME BASE',256,76);shopCtx.fillStyle='#ffffff';shopCtx.font='bold 25px Arial';shopCtx.fillText('COMPUTER · SHOP',256,125);
   const shopFace=new THREE.Mesh(new THREE.PlaneGeometry(1.38,.49),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(shopCanvas),transparent:true}));shopFace.position.set(0,1.58,-.135);terminal.add(shopFace);
-  const transporter=new THREE.Group();transporter.name='WAREHOUSE_WORLD_TRANSPORTER';transporter.position.copy(playerHomeReturnPoint);playerHomeRoot.add(transporter);playerHomeTransporter=transporter;
-  add(new THREE.CylinderGeometry(3.1,3.45,.42,48),dark,0,.05,0,transporter);
-  add(new THREE.CylinderGeometry(2.8,2.8,.08,48),mat(0x1c3445,.28,.7),0,.29,0,transporter);
-  const floorRing=add(new THREE.TorusGeometry(2.62,.12,12,64),glow,0,.39,0,transporter);floorRing.rotation.x=Math.PI/2;
-  add(new THREE.TorusGeometry(2.05,.22,16,64),glow,0,3.25,-.2,transporter);
-  add(new THREE.CircleGeometry(1.82,48),new THREE.MeshBasicMaterial({color:0x126c91,transparent:true,opacity:.42,side:THREE.DoubleSide}),0,3.25,-.22,transporter);
-  for(const side of [-1,1]){add(new THREE.BoxGeometry(.38,5.4,.55),trim,side*2.65,2.7,0,transporter);const beacon=new THREE.PointLight(0x58dfff,2.1,13);beacon.position.set(side*2.6,3.5,0);transporter.add(beacon)}
-  const signCanvas=document.createElement('canvas');signCanvas.width=768;signCanvas.height=180;const sc=signCanvas.getContext('2d');sc.fillStyle='#071522';sc.fillRect(0,0,768,180);sc.fillStyle='#83edff';sc.font='bold 58px Arial';sc.textAlign='center';sc.fillText('WAREHOUSE WORLD',384,76);sc.fillStyle='#fff';sc.font='bold 28px Arial';sc.fillText('WALK UP · TAP INTERACT TO DEPLOY',384,130);
-  const sign=new THREE.Mesh(new THREE.PlaneGeometry(7.2,1.7),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(signCanvas),transparent:true,side:THREE.DoubleSide}));sign.position.set(0,6.35,.25);transporter.add(sign);
+  // Five large, walk-through destination portals arranged side-by-side across the back of the home base.
+  playerHomePortals=[];
+  const destinations=[
+    {id:'warehouse',name:'WAREHOUSE WORLD',color:0x55dfff,glow:0x087e9b},
+    {id:'cruise',name:'CRUISE SHIP / FERRY',color:0x56f5d1,glow:0x087e78},
+    {id:'submarine',name:'SUBMARINE',color:0x4c9dff,glow:0x104eb8},
+    {id:'airship',name:'HOT AIR BALLOON / AIRSHIP',color:0xffc36b,glow:0x9b5410},
+    {id:'subway',name:'SUBWAY CAR',color:0xff6d91,glow:0x9b1745}
+  ];
+  const portalX=[-28,-14,0,14,28],portalZ=-28.2;
+  destinations.forEach((destination,index)=>{
+    const portal=new THREE.Group();portal.name='HOME_DESTINATION_PORTAL_'+destination.id;portal.position.set(portalX[index],0,portalZ);portal.userData.destinationId=destination.id;portal.userData.destinationName=destination.name;playerHomeRoot.add(portal);
+    const portalGlow=new THREE.MeshStandardMaterial({color:destination.color,emissive:destination.glow,emissiveIntensity:2.1,metalness:.38,roughness:.2});
+    const portalDark=mat(0x101a25,.32,.65),portalMetal=mat(0x536b79,.28,.72);
+    add(new THREE.BoxGeometry(.72,8.8,.85),portalMetal,-3.25,4.4,0,portal);
+    add(new THREE.BoxGeometry(.72,8.8,.85),portalMetal,3.25,4.4,0,portal);
+    add(new THREE.BoxGeometry(7.2,.75,.9),portalMetal,0,8.55,0,portal);
+    add(new THREE.BoxGeometry(6.45,.28,.62),portalGlow,0,8.05,0,portal);
+    const ring=add(new THREE.TorusGeometry(2.85,.22,16,72),portalGlow,0,4.35,-.18,portal);
+    const innerRing=add(new THREE.TorusGeometry(2.52,.075,10,72),portalGlow,0,4.35,-.12,portal);
+    const core=add(new THREE.CircleGeometry(2.48,64),new THREE.MeshBasicMaterial({color:destination.color,transparent:true,opacity:.25,side:THREE.DoubleSide,depthWrite:false}),0,4.35,-.24,portal);
+    const pad=add(new THREE.CylinderGeometry(3.65,3.85,.3,48),portalDark,0,.04,0,portal);
+    const padRing=add(new THREE.TorusGeometry(3.25,.12,12,64),portalGlow,0,.22,0,portal);padRing.rotation.x=Math.PI/2;
+    for(const side of [-1,1]){const beacon=new THREE.PointLight(destination.color,2.1,17);beacon.position.set(side*3.1,5,0);portal.add(beacon)}
+    const labelCanvas=document.createElement('canvas');labelCanvas.width=1024;labelCanvas.height=190;const labelCtx=labelCanvas.getContext('2d');
+    labelCtx.fillStyle='#071522';labelCtx.fillRect(0,0,1024,190);labelCtx.strokeStyle='#'+destination.color.toString(16).padStart(6,'0');labelCtx.lineWidth=8;labelCtx.strokeRect(8,8,1008,174);
+    labelCtx.fillStyle='#ffffff';labelCtx.textAlign='center';labelCtx.font='bold 48px Arial';labelCtx.fillText(destination.name,512,82);
+    labelCtx.fillStyle='#'+destination.color.toString(16).padStart(6,'0');labelCtx.font='bold 29px Arial';labelCtx.fillText('WALK THROUGH TO ENTER',512,140);
+    const label=new THREE.Mesh(new THREE.PlaneGeometry(9.8,1.8),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(labelCanvas),transparent:true,side:THREE.DoubleSide}));
+    label.position.set(0,10.05,.18);portal.add(label);
+    portal.userData.portalCore=core;portal.userData.portalRing=ring;portal.userData.portalInnerRing=innerRing;
+    playerHomePortals.push(portal);
+  });
+  playerHomeTransporter=playerHomePortals[0]||null;
+  playerHomeReturnPoint.set(0,0,portalZ);
+
 }
 function enterPlayerHome(){
   if(playerHomeMode)return;
@@ -1295,12 +1322,30 @@ function confirmPlayerHomePlacement(point){
  setPlayerHomePlacementHighlight(p,false);if(playerHomePlacementMarker){playerHomeRoot.remove(playerHomePlacementMarker);playerHomePlacementMarker=null}
  playerHomePlacement=null;playerHomePlacementLocked=false;savePlayerHomePlacements();toastMsg('ITEM PLACED · CLEARANCE CHECK PASSED');playSfx('reward');updatePlayerHomeActionPrompt();return true
 }
+function updatePlayerHomePortals(dt){
+ if(!playerHomeMode||!playerHomePortals.length)return;
+ for(const portal of playerHomePortals){
+  const core=portal.userData.portalCore,ring=portal.userData.portalRing,inner=portal.userData.portalInnerRing;
+  if(core)core.material.opacity=.18+Math.sin(performance.now()*.002+portal.position.x)*.09;
+  if(ring)ring.rotation.z+=dt*.12;
+  if(inner)inner.rotation.z-=dt*.18;
+  const dx=Math.abs(player.position.x-portal.position.x),dz=Math.abs(player.position.z-portal.position.z);
+  // Crossing the portal threshold automatically deploys; no interaction button is required.
+  if(dx<2.35&&dz<1.9&&player.position.y<2.4){
+   const destination=portal.userData.destinationId;
+   toastMsg('ENTERING '+portal.userData.destinationName);
+   enterCombatWorld(destination);
+   return;
+  }
+ }
+}
 function updatePlayerHomeActionPrompt(){
   if(!playerHomeMode)return;
-  const nearReturn=player.position.distanceTo(playerHomeReturnPoint)<4.8;
+  const nearPortal=playerHomePortals.map(portal=>({portal,distance:player.position.distanceTo(portal.position)})).sort((a,b)=>a.distance-b.distance)[0];
+  const portalNearby=nearPortal&&nearPortal.distance<8;
   const nearShop=playerHomeShopTerminal&&player.position.distanceTo(playerHomeShopTerminal.position)<3.1;
-  setTextIfChanged(actionBtn,nearReturn?'DEPLOY TO WAREHOUSE WORLD':nearShop?'OPEN HOME SHOP':playerHomePlacement?'ROTATE SELECTED ITEM':'HOME BASE · EXPLORE');
-  setTextIfChanged(objective,nearReturn?'WAREHOUSE WORLD TRANSPORTER · Tap interact to deploy to the warehouse.':nearShop?'HOME BASE COMPUTER · Buy furniture, pets and machines, then place them on the wooden floor.':playerHomePlacement?(playerHomePlacementValid?'BUILD MODE · GREEN = CLEAR · Tap to place.':'BUILD MODE · RED = BLOCKED · Move to clear ground.') :'HOME BASE · Walk to the glowing transporter to enter the warehouse world.');
+  setTextIfChanged(actionBtn,portalNearby?'ENTER '+nearPortal.portal.userData.destinationName:nearShop?'OPEN HOME SHOP':playerHomePlacement?'ROTATE SELECTED ITEM':'HOME BASE · EXPLORE');
+  setTextIfChanged(objective,portalNearby?'PORTAL ACTIVE · Walk straight through the '+nearPortal.portal.userData.destinationName+' portal to travel.':nearShop?'HOME BASE COMPUTER · Buy furniture, pets and machines, then place them on the wooden floor.':playerHomePlacement?(playerHomePlacementValid?'BUILD MODE · GREEN = CLEAR · Tap to place.':'BUILD MODE · RED = BLOCKED · Move to clear ground.') :'HOME BASE · Five destination portals are lined up across the far wall. Walk through any portal to travel.');
 }
 function buildEarthCity(){
   cityWorldRoot=new THREE.Group();scene.add(cityWorldRoot);cityCars=[];cityPedestrians=[];cityStreetLights=[];cityLightsNightState=null;
@@ -2359,7 +2404,7 @@ function animate(now){requestAnimationFrame(animate);if(playerHomeMode&&playerHo
     if(smoke){smoke.material.opacity=Math.max(0,smoke.material.opacity-dt*.12);smoke.scale.multiplyScalar(1+dt*.08)}
     combatWorldRoot.children.forEach(o=>{if(o.userData&&o.userData.blastVelocity){o.position.addScaledVector(o.userData.blastVelocity,dt);o.userData.blastVelocity.y-=18*dt;o.rotation.x+=dt*3;o.rotation.z+=dt*2}});
   }
-  if(reloadUntil&&now>=reloadUntil){ammo=maxAmmo;reloadUntil=0;toastMsg('AMMO RELOADED');playSfx('reload');updateHud()}if(transporterPulseLight){const pulse=1+Math.sin(now*.0024)*.16;transporterPulseLight.intensity=5.2*pulse;transporterPulseMaterials.forEach(mat=>mat.emissiveIntensity=1.75+Math.sin(now*.0024)*.42)}if(started){if(!outside){if(now-lastPreviewUpdate>=420){updateLivingWorldPreview(now);lastPreviewUpdate=now}updateWorkshopVent(dt,now)}if(!outside){yaw=THREE.MathUtils.euclideanModulo(yaw-cameraMoveX*dt*2.35*cameraSensitivity+Math.PI,Math.PI*2)-Math.PI;cameraPitch=THREE.MathUtils.clamp(cameraPitch-cameraMoveY*dt*1.25,-.55,.55)}gameTime+=dt;updateHouseDog(dt);updatePartnerWelcome(dt);if(cityWorldMode)updateEarthCity(dt);if(jumpingToMission){const t=Math.min(1,(now-jumpStartedAt)/1550);player.position.x=jumpOrigin.x;player.position.z=jumpOrigin.z-5.2*t;player.position.y=Math.sin(Math.PI*t)*5.8;if(t>=1)launchMissionWorld()}else{movePerson(player,dt);applyCombatWeaponPose();if(!outside&&!seated&&!layingDown&&player.position.z<=-17.15)enterOutside();else if(skyBaseMode&&!jumpingToMission&&player.position.z>-16.85)returnToHomeBase()}updateEnemies(dt);updateShots(dt);if(playerHomeMode)updatePlayerHomeActionPrompt();else if(cityWorldMode)updateCityActionPrompt();else if(combatWorldMode)updateCombatActionPrompt();else if(!outside)updateRoomActionPrompt();else if(skyBaseMode)updateSkyActionPrompt();if(missionActive&&attackHeld&&now-lastShot>(combatWorldMode?combatWeaponStats[equippedCombatWeapon].rate:650)){shoot();lastShot=now}if(Math.floor(now/250)!==Math.floor((now-dt*1000)/250))updateHud();fireTime+=dt;fireLight.intensity=3.5+Math.sin(now*.012)*.45}
+  if(reloadUntil&&now>=reloadUntil){ammo=maxAmmo;reloadUntil=0;toastMsg('AMMO RELOADED');playSfx('reload');updateHud()}if(transporterPulseLight){const pulse=1+Math.sin(now*.0024)*.16;transporterPulseLight.intensity=5.2*pulse;transporterPulseMaterials.forEach(mat=>mat.emissiveIntensity=1.75+Math.sin(now*.0024)*.42)}if(started){if(!outside){if(now-lastPreviewUpdate>=420){updateLivingWorldPreview(now);lastPreviewUpdate=now}updateWorkshopVent(dt,now)}if(!outside){yaw=THREE.MathUtils.euclideanModulo(yaw-cameraMoveX*dt*2.35*cameraSensitivity+Math.PI,Math.PI*2)-Math.PI;cameraPitch=THREE.MathUtils.clamp(cameraPitch-cameraMoveY*dt*1.25,-.55,.55)}gameTime+=dt;updateHouseDog(dt);updatePartnerWelcome(dt);if(cityWorldMode)updateEarthCity(dt);if(jumpingToMission){const t=Math.min(1,(now-jumpStartedAt)/1550);player.position.x=jumpOrigin.x;player.position.z=jumpOrigin.z-5.2*t;player.position.y=Math.sin(Math.PI*t)*5.8;if(t>=1)launchMissionWorld()}else{movePerson(player,dt);applyCombatWeaponPose();if(!outside&&!seated&&!layingDown&&player.position.z<=-17.15)enterOutside();else if(skyBaseMode&&!jumpingToMission&&player.position.z>-16.85)returnToHomeBase()}updateEnemies(dt);updateShots(dt);if(playerHomeMode){updatePlayerHomePortals(dt);updatePlayerHomeActionPrompt()}else if(cityWorldMode)updateCityActionPrompt();else if(combatWorldMode)updateCombatActionPrompt();else if(!outside)updateRoomActionPrompt();else if(skyBaseMode)updateSkyActionPrompt();if(missionActive&&attackHeld&&now-lastShot>(combatWorldMode?combatWeaponStats[equippedCombatWeapon].rate:650)){shoot();lastShot=now}if(Math.floor(now/250)!==Math.floor((now-dt*1000)/250))updateHud();fireTime+=dt;fireLight.intensity=3.5+Math.sin(now*.012)*.45}
   cameraOffsetScratch.set(Math.sin(yaw)*5,3.2+cameraPitch*2.0,Math.cos(yaw)*5.5);const desired=desiredCameraScratch.copy(player.position).add(cameraOffsetScratch);
   // Keep the indoor follow camera inside the room instead of letting it pass through walls.
   if(!outside){desired.x=THREE.MathUtils.clamp(desired.x,-15.25,29.15);desired.z=THREE.MathUtils.clamp(desired.z,-17.25,17.25);}else if(skyBaseMode){desired.x=THREE.MathUtils.clamp(desired.x,-11,11);desired.z=THREE.MathUtils.clamp(desired.z,-29,-6);}
@@ -2431,8 +2476,8 @@ renderer.domElement.addEventListener('pointerup',e=>{
  const down=playerHomePointerDown;playerHomePointerDown=null;if(Math.hypot(e.clientX-down.x,e.clientY-down.y)>12)return;
  const rect=renderer.domElement.getBoundingClientRect();playerHomePointer.x=((e.clientX-rect.left)/rect.width)*2-1;playerHomePointer.y=-((e.clientY-rect.top)/rect.height)*2+1;playerHomeRaycaster.setFromCamera(playerHomePointer,camera);
  if(playerHomePlacement){const point=new THREE.Vector3();if(playerHomeRaycaster.ray.intersectPlane(playerHomeGroundPlane,point)&&Math.abs(point.x)<27&&Math.abs(point.z)<27)confirmPlayerHomePlacement(point);return}
- const hit=playerHomeRaycaster.intersectObjects([...playerHomePlacedObjects,playerHomeShopTerminal,playerHomeTransporter].filter(Boolean),true)[0];if(!hit)return;let root=hit.object;while(root.parent&&root.parent!==playerHomeRoot)root=root.parent;
- if(root===playerHomeTransporter){if(player.position.distanceTo(playerHomeReturnPoint)<7)enterCombatWorld('warehouse');else toastMsg('WALK CLOSER TO THE WAREHOUSE TRANSPORTER');return}
+ const hit=playerHomeRaycaster.intersectObjects([...playerHomePlacedObjects,playerHomeShopTerminal,...playerHomePortals].filter(Boolean),true)[0];if(!hit)return;let root=hit.object;while(root.parent&&root.parent!==playerHomeRoot)root=root.parent;
+ if(root.userData&&root.userData.destinationId){if(player.position.distanceTo(root.position)<10)enterCombatWorld(root.userData.destinationId);else toastMsg('WALK CLOSER TO THE '+root.userData.destinationName+' PORTAL');return}
  if(root===playerHomeShopTerminal){if(player.position.distanceTo(root.position)<5){showDesktop(0);playSfx('interact')}else toastMsg('WALK CLOSER TO THE HOME COMPUTER');return}
  if(root.userData&&root.userData.placeable){if(player.position.distanceTo(root.position)>5){toastMsg('WALK CLOSER TO MOVE THIS ITEM');return}beginPlayerHomePlacement(root);toastMsg('MOVE MODE · ITEM FOLLOWS YOU · TAP CLEAR GROUND TO PLACE');playSfx('interact')}
 });
