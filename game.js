@@ -124,11 +124,6 @@ function makePerson(){
     gun.scale.setScalar(scale);return gun;
   };
   const pistol=makeCombatGun('glock19',.9),assaultRifle=combatWeapon,machineGun=makeCombatGun('mac10',1);
-  // Visible sling strap crosses the character's back from right shoulder to left hip, holding stowed long guns.
-  const slingMat=mat(0x171b20,.82),slingEdgeMat=mat(0x5b6872,.62,.18);
-  const slingCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(.34,1.52,.205),new THREE.Vector3(.22,1.34,.245),new THREE.Vector3(.02,1.12,.255),new THREE.Vector3(-.17,.91,.235),new THREE.Vector3(-.27,.76,.19)]);
-  const sling=new THREE.Mesh(new THREE.TubeGeometry(slingCurve,18,.052,8,false),slingMat);sling.castShadow=true;sling.receiveShadow=true;g.add(sling);
-  const slingEdge=new THREE.Mesh(new THREE.TubeGeometry(slingCurve,18,.012,6,false),slingEdgeMat);slingEdge.position.z=-.012;g.add(slingEdge);
   g.userData={mascot:true,leftLeg,rightLeg,leftArm,rightArm,walkPhase:0,combatWeapon,combatGuns:{pistol,assaultRifle,machineGun},shirtMaterial:shirt,pantsMaterial:pants,shoeMaterial:shoe};
   for(const gun of [pistol,assaultRifle,machineGun]){gun.visible=false;g.add(gun)}
   scene.add(g);return g;
