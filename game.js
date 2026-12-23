@@ -1652,7 +1652,7 @@ function spawnEnemy(big=false,worldEvent=''){
  g.position.set(lane,0,activeCombatWorld==='homebase_boss'?-22-Math.random()*2:-29-Math.random()*13);
  g.userData={hp:big?7:2,big,speed:big?1.05:1.55+(combatWave*.035),world:activeCombatWorld,worldEvent};enemies.push(g)
 }
-function shoot(){if(equippedCombatWeapon==='knife'){knifeStrike();return}if(ammo<=0){if(!reloadUntil){reloadUntil=performance.now()+1450;playSfx('reload')}return}ammo--;updateHud();playWeaponSfx(equippedCombatWeapon);const rig=player.userData,gun=rig?.combatGuns?.[equippedCombatWeapon];const muzzleOffsets={assaultRifle:new THREE.Vector3(0,.015,-1.08),machineGun:new THREE.Vector3(0,.02,-.68),pistol:new THREE.Vector3(0,.02,-.34)};const origin=gun?gun.localToWorld(muzzleOffsets[equippedCombatWeapon].clone()):player.position.clone().add(new THREE.Vector3(0,1.4,0));const aimDirection=camera.getWorldDirection(new THREE.Vector3()).normalize();const aimPoint=camera.position.clone().addScaledVector(aimDirection,90);const direction=aimPoint.sub(origin).normalize();const spread=equippedCombatWeapon==='machineGun'?.012:equippedCombatWeapon==='pistol'?.002:.005;direction.x+=(Math.random()-.5)*spread;direction.y+=(Math.random()-.5)*spread;direction.z+=(Math.random()-.5)*spread;direction.normalize();const fast=equippedCombatWeapon==='pistol'?34:equippedCombatWeapon==='machineGun'?38:36;const mesh=new THREE.Mesh(new THREE.SphereGeometry(equippedCombatWeapon==='machineGun'?.055:.065,8,7),new THREE.MeshBasicMaterial({color:equippedCombatWeapon==='pistol'?0xffe7b2:0xffc86b}));mesh.position.copy(origin);scene.add(mesh);projectiles.push({mesh,velocity:direction.multiplyScalar(fast),life:1.65});const recoil=equippedCombatWeapon==='machineGun'?.026:equippedCombatWeapon==='pistol'?.018:.022;cameraPitch=THREE.MathUtils.clamp(cameraPitch+recoil,-.55,.55)}
+function shoot(){if(deathScreenOpen)return;if(equippedCombatWeapon==='knife'){knifeStrike();return}if(ammo<=0){if(!reloadUntil){reloadUntil=performance.now()+1450;playSfx('reload')}return}ammo--;updateHud();playWeaponSfx(equippedCombatWeapon);const rig=player.userData,gun=rig?.combatGuns?.[equippedCombatWeapon];const muzzleOffsets={assaultRifle:new THREE.Vector3(0,.015,-1.08),machineGun:new THREE.Vector3(0,.02,-.68),pistol:new THREE.Vector3(0,.02,-.34)};const origin=gun?gun.localToWorld(muzzleOffsets[equippedCombatWeapon].clone()):player.position.clone().add(new THREE.Vector3(0,1.4,0));const aimDirection=camera.getWorldDirection(new THREE.Vector3()).normalize();const aimPoint=camera.position.clone().addScaledVector(aimDirection,90);const direction=aimPoint.sub(origin).normalize();const spread=equippedCombatWeapon==='machineGun'?.012:equippedCombatWeapon==='pistol'?.002:.005;direction.x+=(Math.random()-.5)*spread;direction.y+=(Math.random()-.5)*spread;direction.z+=(Math.random()-.5)*spread;direction.normalize();const fast=equippedCombatWeapon==='pistol'?34:equippedCombatWeapon==='machineGun'?38:36;const mesh=new THREE.Mesh(new THREE.SphereGeometry(equippedCombatWeapon==='machineGun'?.055:.065,8,7),new THREE.MeshBasicMaterial({color:equippedCombatWeapon==='pistol'?0xffe7b2:0xffc86b}));mesh.position.copy(origin);scene.add(mesh);projectiles.push({mesh,velocity:direction.multiplyScalar(fast),life:1.65});const recoil=equippedCombatWeapon==='machineGun'?.026:equippedCombatWeapon==='pistol'?.018:.022;cameraPitch=THREE.MathUtils.clamp(cameraPitch+recoil,-.55,.55)}
 function knifeStrike(){const fx=Math.sin(yaw),fz=-Math.cos(yaw);let hit=null,best=2.35;for(const enemy of enemies){const dx=enemy.position.x-player.position.x,dz=enemy.position.z-player.position.z,distance=Math.hypot(dx,dz);if(distance<best&&distance>0&&(fx*dx+fz*dz)/distance>.15){best=distance;hit=enemy}}if(hit){hit.userData.hp-=2;if(hit.userData.hp<=0){scene.remove(hit);disposeObject3D(hit);enemies.splice(enemies.indexOf(hit),1);kills++;coins+=10;ram+=5;scrap+=hit.userData.big?3:1;if(livingWorldActivities)livingWorldActivities.enemyDefeated(hit);awardAchievement('first-kill','FIRST BLOOD');gainPlayerXp(25);toastMsg('KNIFE TAKEDOWN · +5 RAM · +$10')}else toastMsg('KNIFE HIT')}else toastMsg('KNIFE SWING');playUiTone(260);updateHud()}
 function toastMsg(s){toast.textContent=s;clearTimeout(toastMsg.t);toastMsg.t=setTimeout(()=>toast.textContent='',2300)}
 function refreshBikeUnlockSign(){
@@ -1688,6 +1688,32 @@ function updateHud(){
   if(money)money.textContent='$'+coins.toLocaleString('en-US');if(ramEl)ramEl.textContent=ram.toLocaleString('en-US');
   if(stats)stats.textContent='LEVEL '+playerLevel+' · XP '+playerXp+'/100 · KILLS '+kills+' · MONEY $'+coins+' · RAM '+ram;
 }
+function capturePlayerState(){
+ return {playerLevel,playerXp,coins,ram,health,ammo,kills,yaw,position:{x:player.position.x,y:player.position.y,z:player.position.z},homeLevel,relationshipPoints,partnerType,scrap,bikeBuild:{...bikeBuild},stationLevels:{...stationLevels},ownedItems:[...ownedItems],earnedAchievements:[...earnedAchievements]};
+}
+function awardAchievement(id,label){
+ if(earnedAchievements.includes(id))return;
+ earnedAchievements.push(id);toastMsg('ACHIEVEMENT UNLOCKED · '+label);playSfx('reward');
+}
+function showDeathScreen(){
+ if(deathScreenOpen)return;
+ deathScreenOpen=true;attackHeld=false;activityButton.style.display='none';
+ let panel=document.getElementById('bluunbiDeathScreen');
+ if(!panel){
+  panel=document.createElement('div');panel.id='bluunbiDeathScreen';
+  panel.style.cssText='position:absolute;z-index:60;inset:0;display:none;align-items:center;justify-content:center;padding:22px;background:#020711eF;font-family:Arial,sans-serif;color:#fff;text-align:center';
+  panel.innerHTML='<div style="width:min(440px,94vw);padding:26px 20px;border:1px solid #ff8b75;border-radius:18px;background:linear-gradient(145deg,#301b25,#101522);box-shadow:0 18px 60px #000c"><div style="font-size:10px;letter-spacing:3px;color:#ffad98;font-weight:900">BLUUNBI FIELD REPORT</div><h2 style="font-size:32px;margin:12px 0 8px">YOU WERE DOWNED</h2><p style="font-size:13px;line-height:1.5;color:#d9dce5">Your run has ended. Your earned level, money, RAM and collection are saved.</p><button id="deathRestart" style="width:100%;padding:15px;margin:7px 0;border:1px solid #8beaff;border-radius:10px;background:#17485e;color:white;font-weight:900">RESTART THIS MAP</button><button id="deathHome" style="width:100%;padding:15px;margin:7px 0;border:1px solid #a8b4c6;border-radius:10px;background:#222b3b;color:white;font-weight:900">RETURN TO HOME BASE</button></div>';
+  gameRoot.appendChild(panel);
+  panel.querySelector('#deathRestart').addEventListener('click',()=>{const id=activeCombatWorld;deathScreenOpen=false;panel.style.display='none';returnFromCombatWorld();requestAnimationFrame(()=>{if(id)enterCombatWorld(id)})});
+  panel.querySelector('#deathHome').addEventListener('click',()=>{deathScreenOpen=false;panel.style.display='none';returnFromCombatWorld()});
+ }
+ panel.style.display='flex';runtimeSystems.saveSystem.save(capturePlayerState(),true);playSfx('interact');
+}
+activityButton.addEventListener('click',()=>{
+ if(!livingWorldActivities||!combatWorldMode||deathScreenOpen)return;
+ if(livingWorldActivities.interact()){updateHud();runtimeSystems.saveSystem.save(capturePlayerState(),true)}
+});
+window.addEventListener('pagehide',()=>{try{runtimeSystems.saveSystem.save(capturePlayerState(),true)}catch(_){}});
 let seated=true,layingDown=false,restingFurniture=null;
 function startGame(){
   if(started)return;
