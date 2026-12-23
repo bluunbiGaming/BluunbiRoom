@@ -2269,13 +2269,12 @@ const manualData={
   ['RAM','The primary progression currency used by station upgrades and shop purchases. Check the player development screen for progress.']
  ],
  'WORLDS':[
-  ['HOME BASE','Your central room and preparation area. Return here to use machines, change gear and access the transporter.'],
-  ['EARTH · CITY DISTRICT','Street environment with traffic and residents.'],
-  ['MARS · RED DUNES','Rocky desert environment with mining outposts and enemy waves.'],
-  ['NEPTUNE · FROZEN FRONTIER','Ice fields, frozen towers and crystals.'],
-  ['ABANDONED WAREHOUSE','Industrial halls, cargo stacks and close-combat layout.'],
-  ['BOSS 1 ROOM','A duplicate home-base arena with a one-minute countdown. The front wall breaches at zero; enemies are intended to enter through the opening.']
- ],
+  ['WAREHOUSE WORLD','Scavenge forgotten supply caches while surviving escalating enemy waves.'],
+  ['CRUISE SHIP / FERRY','Spin the Lucky Deck casino and defend the bridge during a boarding-party drill.'],
+  ['SUBMARINE','Seal three hull leaks while fighting off deep-sea threats.'],
+  ['AIRSHIP','Defend the flight deck from a dedicated sky-pirate raid above the clouds.'],
+  ['SUBWAY CAR','Start a 35-second express run and reach the glowing far platform before time expires.'],
+  ['HOME BASE','Your central room and preparation area. Return here to use machines, change gear and access the transporter.'] ],
  'CONTROLS':[
   ['MOVE','Use the on-screen movement stick to walk. Look controls rotate the camera.'],
   ['COMBAT','In combat zones, the SHOOT button fires the equipped weapon. Use the two DODGE buttons to evade sideways.'],
