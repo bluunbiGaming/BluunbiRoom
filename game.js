@@ -2555,13 +2555,15 @@ window.addEventListener('keydown',e=>{if(e.key==='w'||e.key==='ArrowUp')moveY=-1
 window.addEventListener('resize',()=>runtimeSystems.graphicsManager.resize(camera));
 const restoredState=runtimeSystems.saveSystem.restore();
 if(restoredState){
-  if(Number.isFinite(restoredState.playerLevel))playerLevel=THREE.MathUtils.clamp(restoredState.playerLevel,1,playerLevelCeiling);
-  if(Number.isFinite(restoredState.playerXp))playerXp=Math.max(0,restoredState.playerXp);
-  if(Number.isFinite(restoredState.coins))coins=Math.max(0,restoredState.coins);
-  if(Number.isFinite(restoredState.ram))ram=Math.max(0,restoredState.ram);
+  const legacyDeveloperSave=Number(restoredState.coins)>=999999999||Number(restoredState.ram)>=999999999;
+  if(legacyDeveloperSave){playerLevel=1;playerXp=0;coins=125;ram=250;kills=0;scrap=0;toastMsg('NEW PLAYER ECONOMY · YOUR PUBLIC SAVE STARTS FAIR');}
+  else if(Number.isFinite(restoredState.playerLevel))playerLevel=THREE.MathUtils.clamp(restoredState.playerLevel,1,playerLevelCeiling);
+  if(!legacyDeveloperSave&&Number.isFinite(restoredState.playerXp))playerXp=Math.max(0,restoredState.playerXp);
+  if(!legacyDeveloperSave&&Number.isFinite(restoredState.coins))coins=Math.max(0,Math.min(10000000,restoredState.coins));
+  if(!legacyDeveloperSave&&Number.isFinite(restoredState.ram))ram=Math.max(0,Math.min(10000000,restoredState.ram));
   if(Number.isFinite(restoredState.health))health=THREE.MathUtils.clamp(restoredState.health,1,maxHealth);
   if(Number.isFinite(restoredState.ammo))ammo=Math.max(0,restoredState.ammo);
-  if(Number.isFinite(restoredState.kills))kills=Math.max(0,restoredState.kills);
+  if(!legacyDeveloperSave&&Number.isFinite(restoredState.kills))kills=Math.max(0,restoredState.kills);
   if(Number.isFinite(restoredState.yaw))yaw=restoredState.yaw;
   if(restoredState.position&&[restoredState.position.x,restoredState.position.y,restoredState.position.z].every(Number.isFinite))player.position.set(THREE.MathUtils.clamp(restoredState.position.x,-13,13),0,THREE.MathUtils.clamp(restoredState.position.z,-16,16));
   if(Number.isFinite(restoredState.homeLevel))homeLevel=Math.max(1,restoredState.homeLevel);
