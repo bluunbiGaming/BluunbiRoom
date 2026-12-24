@@ -2674,4 +2674,5 @@ if(restoredState){
   if(!legacyDeveloperSave&&restoredState.bikeBuild&&typeof restoredState.bikeBuild==='object')for(const key of Object.keys(bikeBuild))bikeBuild[key]=!!restoredState.bikeBuild[key];
   refreshHomeLevelUnlocks();
 }
+document.getElementById('startGameButton')?.addEventListener('click',startGame);
 updateHud();requestAnimationFrame(animate);
