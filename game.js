@@ -128,6 +128,17 @@ function makePerson(){
   const pistol=makeCombatGun('glock19',.9),assaultRifle=combatWeapon,machineGun=makeCombatGun('mac10',1);
   g.userData={mascot:true,leftLeg,rightLeg,leftArm,rightArm,walkPhase:0,combatWeapon,combatGuns:{pistol,assaultRifle,machineGun},shirtMaterial:shirt,pantsMaterial:pants,shoeMaterial:shoe};
   for(const gun of [pistol,assaultRifle,machineGun]){gun.visible=false;g.add(gun)}
+  // Visual-only tactical armor upgrade: chest plate, shoulder pads, forearm guards and back pack.
+  const armorMat=new THREE.MeshStandardMaterial({color:0x111923,metalness:.72,roughness:.28}),armorBlue=new THREE.MeshStandardMaterial({color:0x167bff,emissive:0x064bba,emissiveIntensity:1.15,metalness:.55,roughness:.24});
+  const chestPlate=new THREE.Mesh(new THREE.BoxGeometry(.48,.42,.16),armorMat);chestPlate.position.set(0,1.22,-.29);chestPlate.castShadow=true;g.add(chestPlate);
+  const chestStripe=new THREE.Mesh(new THREE.BoxGeometry(.34,.045,.18),armorBlue);chestStripe.position.set(0,1.27,-.38);g.add(chestStripe);
+  for(const side of [-1,1]){const pad=new THREE.Mesh(new THREE.BoxGeometry(.28,.18,.28),armorMat);pad.position.set(side*.39,1.47,0);pad.rotation.z=side*.12;pad.castShadow=true;g.add(pad);const guard=new THREE.Mesh(new THREE.BoxGeometry(.16,.22,.17),armorMat);guard.position.set(side*.48,.91,-.015);g.add(guard);}
+  const pack=new THREE.Mesh(new THREE.BoxGeometry(.36,.48,.2),armorMat);pack.position.set(0,1.18,.24);pack.castShadow=true;g.add(pack);
+  const backRifle=new THREE.Group();backRifle.position.set(.22,1.25,.34);backRifle.rotation.z=-.38;backRifle.rotation.x=-.16;g.add(backRifle);
+  const rifleBody=new THREE.Mesh(new THREE.BoxGeometry(.13,.72,.13),armorMat);rifleBody.rotation.x=.12;backRifle.add(rifleBody);
+  const rifleBarrel=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.42,8),armorBlue);rifleBarrel.position.set(0,.52,0);backRifle.add(rifleBarrel);
+  const rifleStock=new THREE.Mesh(new THREE.BoxGeometry(.17,.22,.15),armorMat);rifleStock.position.set(0,-.42,0);backRifle.add(rifleStock);
+  backRifle.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
   scene.add(g);return g;
 }
 const player=makePerson(0x293a42);player.position.set(0,.12,5.0);player.rotation.y=0;player.visible=false;
@@ -1116,6 +1127,23 @@ function buildHouse(){
   houseDog.position.set(-8,0,-10);
   houseDogWaypoints=[new THREE.Vector3(-10,0,-11),new THREE.Vector3(-11,0,5),new THREE.Vector3(-7,0,10),new THREE.Vector3(7,0,10),new THREE.Vector3(11,0,5),new THREE.Vector3(10,0,-10),new THREE.Vector3(3,0,-13),new THREE.Vector3(-8,0,-10)];
   houseDogWaypoint=0;houseDogClock=0;
+  // BLUUNBIROOM HOTEL SPAWN LOBBY GRAPHICS UPGRADE (decorative; keeps existing layout and mechanics).
+  const hotelMarble=new THREE.MeshStandardMaterial({color:0x151d2b,metalness:.38,roughness:.19}),hotelVein=new THREE.MeshStandardMaterial({color:0x526078,metalness:.52,roughness:.24}),hotelBlue=new THREE.MeshStandardMaterial({color:0x147dff,emissive:0x075cff,emissiveIntensity:2.3,metalness:.35,roughness:.2}),hotelGold=new THREE.MeshStandardMaterial({color:0xd6b46b,metalness:.82,roughness:.22}),hotelBlack=new THREE.MeshStandardMaterial({color:0x080e18,metalness:.5,roughness:.28});
+  // Reflective marble tile overlay on the walkable lobby floor.
+  for(let x=-14;x<=14;x+=4)for(let z=-16;z<=16;z+=4){const tile=new THREE.Mesh(new THREE.BoxGeometry(3.94,.035,3.94),hotelMarble);tile.position.set(x,-.015,z);tile.receiveShadow=true;scene.add(tile);const seam=new THREE.Mesh(new THREE.BoxGeometry(3.9,.012,.025),hotelVein);seam.position.set(x,.008,z+1.92);scene.add(seam);}
+  // Glossy dark hotel feature panels, blue neon borders and marble columns.
+  for(const z of [-17.72,17.72]){const panel=new THREE.Mesh(new THREE.BoxGeometry(30,7,.12),hotelBlack);panel.position.set(0,4.2,z);panel.receiveShadow=true;scene.add(panel);box(30,.13,.2,hotelBlue,0,7.65,z);}
+  for(const x of [-15.72,15.72]){const panel=new THREE.Mesh(new THREE.BoxGeometry(.12,7,34),hotelBlack);panel.position.set(x,4.2,0);scene.add(panel);box(.15,.13,34,hotelBlue,x,7.65,0);}
+  for(const x of [-12,12])for(const z of [-12,12]){cylinder(.72,.85,8.1,hotelMarble,x,4,z,24);cylinder(.9,.9,.28,hotelGold,x,.3,z,24);cylinder(.9,.9,.28,hotelGold,x,7.8,z,24);box(.09,6.8,.09,hotelBlue,x+.73,4,z);}
+  // Ring chandeliers and blue-lit ceiling accents.
+  for(const y of [7.1,7.65]){const ring=new THREE.Mesh(new THREE.TorusGeometry(y===7.1?3.3:2.25,.12,12,64),hotelGold);ring.rotation.x=Math.PI/2;ring.position.set(0,y,0);scene.add(ring);const glowRing=new THREE.Mesh(new THREE.TorusGeometry(y===7.1?3.12:2.08,.055,10,64),hotelBlue);glowRing.rotation.x=Math.PI/2;glowRing.position.set(0,y-.12,0);scene.add(glowRing);}
+  for(const x of [-2.8,0,2.8]){const chain=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,1.1,8),hotelGold);chain.position.set(x,8.15,0);scene.add(chain);}
+  // Neon BLUUNBIROOM sign on the front feature wall.
+  const hotelCanvas=document.createElement('canvas');hotelCanvas.width=1024;hotelCanvas.height=256;const hotelCtx=hotelCanvas.getContext('2d');hotelCtx.fillStyle='#050b17';hotelCtx.fillRect(0,0,1024,256);hotelCtx.strokeStyle='#087cff';hotelCtx.lineWidth=10;hotelCtx.strokeRect(12,12,1000,232);hotelCtx.shadowColor='#168bff';hotelCtx.shadowBlur=30;hotelCtx.fillStyle='#8edcff';hotelCtx.textAlign='center';hotelCtx.font='bold 100px Arial';hotelCtx.fillText('BLUUNBIROOM',512,158);const hotelSign=new THREE.Mesh(new THREE.PlaneGeometry(12,3),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(hotelCanvas),transparent:true}));hotelSign.position.set(0,6.3,-17.55);scene.add(hotelSign);
+  // Hotel lounge sofas and planters, positioned around the existing open walkways.
+  const sofaMat=new THREE.MeshStandardMaterial({color:0x101b2a,metalness:.22,roughness:.48}),sofaBlue=new THREE.MeshStandardMaterial({color:0x123c67,metalness:.18,roughness:.42}),leafMat=new THREE.MeshStandardMaterial({color:0x1c6b45,roughness:.82}),potMat=new THREE.MeshStandardMaterial({color:0x263241,metalness:.48,roughness:.28});
+  for(const side of [-1,1])for(const z of [-8,8]){box(4.2,.65,1.6,sofaMat,side*10,.55,z);box(4.2,.85,.35,sofaBlue,side*10,1.15,z-.65);for(const dx of [-1.35,1.35])box(.35,1,.55,sofaMat,side*10+dx,1,z);cylinder(.45,.55,.8,potMat,side*14,.4,z+2,16);for(let k=0;k<5;k++){const leaf=new THREE.Mesh(new THREE.ConeGeometry(.28,1.8,8),leafMat);leaf.position.set(side*14+Math.cos(k*1.25)*.45,1.65,z+2+Math.sin(k*1.25)*.45);leaf.rotation.z=Math.cos(k*1.25)*.35;scene.add(leaf);}}
+  const hotelAccentLight=new THREE.PointLight(0x167bff,3.2,42);hotelAccentLight.position.set(0,6,0);scene.add(hotelAccentLight);
   homeBaseObjects=scene.children.slice(homeStart);refreshHomeLevelUnlocks();
 }
 function buildSkyBalcony(){
