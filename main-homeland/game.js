@@ -1896,7 +1896,11 @@ function movePerson(obj,dt){
       const mainland=activeCombatWorld==='mainland';player.position.x=THREE.MathUtils.clamp(player.position.x,mainland?-515:activeCombatWorld==='bosses_testing'?-165:-21.7,mainland?515:activeCombatWorld==='bosses_testing'?165:21.7);
       player.position.z=THREE.MathUtils.clamp(player.position.z,mainland?-515:activeCombatWorld==='bosses_testing'?-72:-119.5,mainland?515:activeCombatWorld==='bosses_testing'?40:12.5);
     }
-  }else if((!outside||(mainHomelandMode&&currentHomelandZone==='homebase'))&&!seated){
+  }else if(mainHomelandMode&&currentHomelandZone==='homebase'&&!seated){
+    player.position.x=THREE.MathUtils.clamp(player.position.x,-15.2,15.2);
+    // Main Homeland opens onto the positive-Z road; keep the original rear wall solid.
+    if(player.position.z<-17.1&&Math.abs(player.position.x)>5.15)player.position.z=previousZ;
+  }else if(!outside&&!seated){
     player.position.x=THREE.MathUtils.clamp(player.position.x,-15.2,15.2);
     player.position.z=Math.min(player.position.z,17.1);
     // Preserve the centered home entrance so the player can still walk outside.
