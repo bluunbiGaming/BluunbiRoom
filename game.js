@@ -1,4 +1,5 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { initializeJoltPhysics } from './jolt-physics.js';
 import { createRuntimeSystems } from './runtime-systems.js';
 import { createLivingWorldActivities } from './living-worlds.js';
 import { buildMainlandWorld } from './mainland-world.js';
@@ -16,7 +17,10 @@ const activityButton=document.createElement('button');activityButton.type='butto
 function setTextIfChanged(element,value){if(element&&element.textContent!==value)element.textContent=value}
 function setDisplayIfChanged(element,value){if(element&&element.style.display!==value)element.style.display=value}
 let sfxStepTimer=0,npcMemories={};try{npcMemories=JSON.parse(localStorage.getItem('bluunbi_npc_memories')||'{}')||{}}catch(_){npcMemories={}}
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x83bfe4);scene.fog=new THREE.Fog(0x83bfe4,38,125);
+const scene=new THREE.Scene();
+let joltPhysics=null;
+initializeJoltPhysics(THREE).then(physics=>{joltPhysics=physics;console.info('Jolt Physics initialized · ground collision world ready');}).catch(error=>console.warn('Jolt Physics initialization failed; legacy game physics remains active.',error));
+scene.background=new THREE.Color(0x83bfe4);scene.fog=new THREE.Fog(0x83bfe4,38,125);
 const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,150);
 const isTouchDevice=(navigator.maxTouchPoints||0)>1||matchMedia('(max-width: 760px)').matches;
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
@@ -2453,7 +2457,7 @@ function updateRenderQuality(now,frameMs){
   else{slowFrameSince=0;stableFrameSince=0;}
 }
 const cameraOffsetScratch=new THREE.Vector3(),desiredCameraScratch=new THREE.Vector3(),cameraLookScratch=new THREE.Vector3();
-function animate(now){requestAnimationFrame(animate);if(mainlandMapOpen)drawMainlandPhoneMap();if(playerHomeMode&&playerHomePlacement)updatePlayerHomePlacementPreview();const frameMs=Math.min(100,Math.max(0,now-previous));const dt=Math.min(frameMs/1000,.033);previous=now; if(activeCombatWorld==='bosses_testing'&&combatWorldRoot)tickBossTestingPowers(THREE,dt,now,combatWorldRoot);updateRenderQuality(now,frameMs);runtimeSystems.tick(now,()=>capturePlayerState());
+function animate(now){requestAnimationFrame(animate);if(mainlandMapOpen)drawMainlandPhoneMap();if(playerHomeMode&&playerHomePlacement)updatePlayerHomePlacementPreview();const frameMs=Math.min(100,Math.max(0,now-previous));const dt=Math.min(frameMs/1000,.033);previous=now;if(joltPhysics)joltPhysics.update(dt); if(activeCombatWorld==='bosses_testing'&&combatWorldRoot)tickBossTestingPowers(THREE,dt,now,combatWorldRoot);updateRenderQuality(now,frameMs);runtimeSystems.tick(now,()=>capturePlayerState());
   if(combatWorldMode&&livingWorldActivities){const activityPrompt=livingWorldActivities.update();const nearby=!!activityPrompt;activityButton.style.display=nearby?'block':'none';activityButton.textContent=nearby?(activityPrompt.length>70?activityPrompt.slice(0,67)+'…':activityPrompt):'MAP ACTIVITY';}else activityButton.style.display='none';
   // One complete in-game day lasts 24 real minutes: one game hour per real minute.
   dayClockHours=(dayClockHours+dt/60)%24;const hour=dayClockHours;const daylight=THREE.MathUtils.clamp((Math.sin((hour-6)*Math.PI/12)+.12)/1.12,0,1);moon.intensity=.22+daylight*1.8;hemisphereLight.intensity=.35+daylight*1.35;
