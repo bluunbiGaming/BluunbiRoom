@@ -255,7 +255,18 @@
  #worldSelectorCard{max-height:calc(100dvh - 12px)}
 }
 </style>
-<style>/* Five-map survival selector: hide unrelated legacy destinations, keep all combat maps visible. */#travelPlayerHome,#travelEarthCity,#travelHomeBaseBoss{display:none!important}</style></head>
+<style>/* Five-map survival selector: hide unrelated legacy destinations, keep all combat maps visible. */#travelPlayerHome,#travelEarthCity,#travelHomeBaseBoss{display:none!important}</style>
+<style>
+/* ALL MAPS phone view: give its destination list a dedicated scroll area on mobile. */
+#allMapsView{display:flex;flex-direction:column;gap:10px;min-height:0;max-height:100%;overflow:hidden}
+#allMapsView[hidden]{display:none!important}
+#allMapsList{display:flex;flex-direction:column;gap:8px;min-height:0;max-height:42dvh;overflow-y:auto;overflow-x:hidden;padding:2px 3px 14px;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y!important;scrollbar-width:thin}
+#allMapsList button{flex:0 0 auto;width:100%;min-height:56px;padding:12px;border:1px solid #74618f;border-radius:11px;background:linear-gradient(110deg,#30243f,#171521);color:#f5edff;text-align:left;font:800 12px Arial,sans-serif;letter-spacing:.5px;touch-action:manipulation}
+#allMapsList button small{display:block;margin-top:5px;color:#c5b6da;font:400 10px Arial,sans-serif;letter-spacing:0}
+#allMapsList button:active{border-color:#70dcf7;background:linear-gradient(110deg,#174458,#29203b)}
+@media(max-height:700px){#allMapsList{max-height:36dvh}#allMapsView .manualCover{padding:10px}#allMapsView .manualCover h3{font-size:22px;margin:8px 0}#allMapsView .manualCover p{margin-bottom:4px}}
+</style>
+</head>
 <body>
 <div id="gameRoot">
   <div id="scene"></div>
