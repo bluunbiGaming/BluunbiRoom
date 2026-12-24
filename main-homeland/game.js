@@ -2489,7 +2489,7 @@ phoneButton.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();
 const allMapsView=document.getElementById('allMapsView');
 document.getElementById('phoneAllMaps').addEventListener('click',()=>{document.getElementById('phoneScreen').querySelectorAll(':scope > .phoneApp,:scope > p').forEach(el=>el.hidden=true);document.getElementById('phoneTitle').hidden=true;document.getElementById('phoneSubtitle').hidden=true;allMapsView.hidden=false;playUiTone(700)});
 const homelandView=document.getElementById('homelandView');
-document.getElementById('phoneHomeland').addEventListener('click',()=>{document.getElementById('phoneScreen').querySelectorAll(':scope > .phoneApp,:scope > p').forEach(el=>el.hidden=true);document.getElementById('phoneTitle').hidden=true;document.getElementById('phoneSubtitle').hidden=true;homelandView.hidden=false;playUiTone(740)});
+document.getElementById('phoneHomeland').addEventListener('click',()=>teleportToHomeland('homebase'));
 document.getElementById('homelandBack').addEventListener('click',()=>{homelandView.hidden=true;document.getElementById('phoneScreen').querySelectorAll(':scope > .phoneApp,:scope > p').forEach(el=>el.hidden=false);document.getElementById('phoneTitle').hidden=false;document.getElementById('phoneSubtitle').hidden=false;playUiTone(500)});
 function teleportToHomeland(destination){
  phonePanel.classList.remove('open');homelandView.hidden=true;
