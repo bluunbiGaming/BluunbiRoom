@@ -1644,7 +1644,7 @@ function returnFromCombatWorld(){
 }
 function updateCombatActionPrompt(){if(!combatWorldMode)return;const near=player.position.distanceTo(combatReturnPoint)<3.2;actionBtn.style.display=near?'inline-block':'none';setTextIfChanged(actionBtn,near?'RETURN TO HOME BASE':'');setTextIfChanged(objective,near?'HOME BASE TRANSPORTER · Step onto the glowing pad and return.':(({cruise:'CRUISE SHIP',submarine:'SUBMARINE',airship:'AIRSHIP',subway:'SUBWAY',mars:'MARS',neptune:'NEPTUNE',homebase_boss:'BOSS 1 ROOM'})[activeCombatWorld]||'ABANDONED WAREHOUSE')+' | Defeat enemies to earn RAM, money and XP. Return pad is near the entrance.');}
 
-function spawnEnemy(big=false,worldEvent=''){if(activeCombatWorld==='bosses_testing')return null;
+function spawnEnemy(big=false,worldEvent=''){return null; // Legacy generic enemies are retired while the new boss factions are being built.
  const g=new THREE.Group(),isSub=activeCombatWorld==='submarine',isCruise=activeCombatWorld==='cruise',isAir=activeCombatWorld==='airship',isTrain=activeCombatWorld==='subway';
  const bodyMat=new THREE.MeshStandardMaterial({color:big?0x512b2b:isSub?0x27576b:isAir?0x3b354d:isTrain?0x4a3545:isCruise?0x55413c:0x493b32,roughness:.9});
  const body=new THREE.Mesh(new THREE.CapsuleGeometry(big?.52:.32,big?.8:.45,4,8),bodyMat);body.position.y=big?1.25:1;body.castShadow=true;g.add(body);
