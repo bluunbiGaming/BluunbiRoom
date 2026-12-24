@@ -1,9 +1,13 @@
+import { addProceduralNature } from './terrain-effects-navigation.js';
+
 export function buildBossTestingWorld(THREE, root, scene, enemies) {
   scene.background = new THREE.Color(0x101b2b); scene.fog = new THREE.Fog(0x101b2b,125,245);
   const floorMat=new THREE.MeshStandardMaterial({color:0x263747,roughness:.82}),gridMat=new THREE.MeshStandardMaterial({color:0x49c8e8,emissive:0x126a80,emissiveIntensity:.45,metalness:.45,roughness:.35});
   const floor=new THREE.Mesh(new THREE.PlaneGeometry(230,120),floorMat);floor.rotation.x=-Math.PI/2;floor.position.set(0,-.02,-15);floor.receiveShadow=true;root.add(floor);
   for(let x=-110;x<=110;x+=4){const l=new THREE.Mesh(new THREE.BoxGeometry(.025,.015,120),gridMat);l.position.set(x,.01,-15);root.add(l)}
   for(let z=-75;z<=45;z+=4){const l=new THREE.Mesh(new THREE.BoxGeometry(230,.015,.025),gridMat);l.position.set(0,.01,z);root.add(l)}
+  // Lush procedural perimeter: rolling terrain, varied low-poly trees, instanced grass, rocks and wildflowers. Keep the combat grid clear.
+  addProceduralNature(root,(navigator.maxTouchPoints||0)>1||matchMedia('(max-width:760px)').matches,{bounds:{x:115,z:65},edgeOnly:true,seed:20261224});
   const factions=[
     {boss:'Blood Crew Boss',color:0x8d1730,type:'human',minions:['Red Caps','Street Runners','Block Guards','Heavy Crew','Lookouts']},
     {boss:'Crip Crew Boss',color:0x164fbd,type:'human',minions:['Blue Caps','Corner Runners','Block Guards','Heavy Crew','Lookouts']},
@@ -21,7 +25,7 @@ export function buildBossTestingWorld(THREE, root, scene, enemies) {
   const powerObjects=[];
   function sign(text,x,color){const c=document.createElement('canvas');c.width=512;c.height=96;const ctx=c.getContext('2d');ctx.fillStyle='#09131e';ctx.fillRect(0,0,512,96);ctx.strokeStyle='#'+color.toString(16).padStart(6,'0');ctx.lineWidth=6;ctx.strokeRect(4,4,504,88);ctx.fillStyle='#effaff';ctx.font='bold 30px Arial';ctx.textAlign='center';ctx.fillText(text.toUpperCase(),256,60);const m=new THREE.Mesh(new THREE.PlaneGeometry(5.8,1.1),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,side:THREE.DoubleSide}));m.position.set(x,3.4,-4);root.add(m)}
   function character(x,z,color,faction,type,minion,index,name=''){
-    const g=new THREE.Group();g.position.set(x,0,z);if(!minion)g.scale.setScalar(10/3);g.userData={hp:999999,big:!minion,world:'bosses_testing',testingFrozen:true,faction,minionType:minion?name:null,leader:!minion,power:type};
+    const g=new THREE.Group();g.position.set(x,0,z);if(!minion)g.scale.setScalar(10/3);g.userData={hp:minion?95:280,maxHp:minion?95:280,big:!minion,world:'bosses_testing',testingFrozen:true,faction,minionType:minion?name:null,leader:!minion,power:type,type,navigation:{provider:'Recast/Detour',navReady:false,routingEnabled:false,agentRadius:.35,agentHeight:2}};
     const mat=(c,rough=.78,metal=0)=>new THREE.MeshStandardMaterial({color:c,roughness:rough,metalness:metal}),armor=mat(color,.8),skin=mat(type==='witch'?0xbfa1cf:type==='alien'?0x85d4c6:type==='dragon'?0x8c482a:0xb58b70),dark=mat(0x181b20),accent=mat(color,.45,.25),bright=mat(powerColors[type],.35,.2);
     const limb=(geo,m,x,y,z,rx=0,rz=0)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.rotation.set(rx,0,rz);o.castShadow=true;g.add(o);return o};
     const s=minion?1:.1; // leaders get genuinely larger, detailed proportions, not enlarged toy capsules
