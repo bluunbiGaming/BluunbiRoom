@@ -1896,7 +1896,7 @@ function movePerson(obj,dt){
       const mainland=activeCombatWorld==='mainland';player.position.x=THREE.MathUtils.clamp(player.position.x,mainland?-515:activeCombatWorld==='bosses_testing'?-165:-21.7,mainland?515:activeCombatWorld==='bosses_testing'?165:21.7);
       player.position.z=THREE.MathUtils.clamp(player.position.z,mainland?-515:activeCombatWorld==='bosses_testing'?-72:-119.5,mainland?515:activeCombatWorld==='bosses_testing'?40:12.5);
     }
-  }else if(!outside&&!seated){
+  }else if((!outside||(mainHomelandMode&&currentHomelandZone==='homebase'))&&!seated){
     player.position.x=THREE.MathUtils.clamp(player.position.x,-15.2,15.2);
     player.position.z=Math.min(player.position.z,17.1);
     // Preserve the centered home entrance so the player can still walk outside.
