@@ -1,6 +1,0 @@
-BLUUNBI ROOM RECOVERY SNAPSHOT
-Created before home-base startup spawn fix on 2026-12-24.
-Source commit: ce7e5d4f6352dbcfa8248c98140c6b50e6852d4e
-Copied tracked source files (excluding existing recovery archives): 32
-Snapshot folder: recovery/main shooter mechanic games/snapshot-before-homebase-startup-fix-2026-12-24
-All file contents point to the exact source blob SHAs from the recorded commit.

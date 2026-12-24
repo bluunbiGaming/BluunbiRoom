@@ -1776,7 +1776,7 @@ function startGame(){
     updateRoomActionPrompt();
     objective.textContent='BOSSES TESTING · Inspect 10 boss factions and 50 paused minions. No combat or enemy movement.';
     if(startButton)startButton.disabled=true;
-    toastMsg('SPAWNING IN FRONT OF BULLET UPGRADE MACHINE');enterCombatWorld('bosses_testing');equippedCombatWeapon='none';applyCombatWeaponPose();player.position.set(21,.12,-35.2);yaw=0;player.rotation.y=0;actionBtn.style.display='inline-block';updateCombatActionPrompt();objective.textContent='BOSSES TESTING · BULLET UPGRADE MACHINE · You spawned here with no gun equipped. Tap USE to open the bullet tier machine.';
+    toastMsg('SPAWNED AT HOME BASE');objective.textContent='HOME BASE · Explore your room and walk to the stations to interact.';
   }catch(error){
     console.error('BLUUNBI ROOM failed to start:',error);
     if(startButton){startButton.disabled=false;startButton.textContent='TRY AGAIN';}
@@ -2536,13 +2536,7 @@ function animate(now){requestAnimationFrame(animate);if(mainlandMapOpen)drawMain
   camera.position.lerp(desired,1-Math.exp(-dt*8.5));const activeGun=player.userData?.combatGuns?.[equippedCombatWeapon];if(activeGun&&combatWorldMode)activeGun.rotation.x=0;
   if(!outside&&activeCombatWorld==='bosses_testing'){camera.position.x=THREE.MathUtils.clamp(camera.position.x,-105,105);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-72,40);}else if(!outside){camera.position.x=THREE.MathUtils.clamp(camera.position.x,-15.25,29.15);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-17.25,17.25);}else if(skyBaseMode){camera.position.x=THREE.MathUtils.clamp(camera.position.x,-11,11);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-29,-6);}
   cameraLookScratch.set(-Math.sin(yaw)*2,1.35+cameraPitch*2.2,-Math.cos(yaw)*2).add(player.position);camera.lookAt(cameraLookScratch);captureRecoverySnapshot(now);renderer.render(scene,camera)}
-// Skip the unreliable start overlay and enter the home base automatically.
-gameRoot.classList.remove('prestart');
-controls.classList.remove('hidden');
-objective.textContent='';
-camera.position.set(0,3.0,8.2);
-camera.lookAt(0,1.2,1.2);
-startGame();
+// Keep the title screen active until the player taps START GAME. The click handler starts safely after initialization.
 function nearestRestSpot(){if(outside)return null;let nearest=null,best=Infinity;for(const item of restFurniture){const d=player.position.distanceTo(item.position);if(d<item.radius&&d<best){best=d;nearest=item}}return nearest;}
 function nearestRoomInteractable(){
   if(outside)return null;
