@@ -2622,4 +2622,17 @@ if(restoredState){
   if(!legacyDeveloperSave&&restoredState.bikeBuild&&typeof restoredState.bikeBuild==='object')for(const key of Object.keys(bikeBuild))bikeBuild[key]=!!restoredState.bikeBuild[key];
   refreshHomeLevelUnlocks();
 }
+// MASTER PLAYER PROFILE: grants current progression and catalogue rewards to this local player save.
+playerLevel=playerLevelCeiling;playerXp=0;coins=10000000;ram=10000000;health=maxHealth;homeLevel=11;relationshipPoints=120;relationshipLevel=120;
+stationLevels.weapon=11;stationLevels.gear=11;stationLevels.pet=11;stationLevels.home=11;
+bikeBuild.frame=true;bikeBuild.engine=true;bikeBuild.wheels=true;scrap=1000000;
+grantLevelUnlocks(playerLevel,false);
+for(const item of shopCatalog)if(!ownedItems.includes(item.name))ownedItems.push(item.name);
+for(const weapon of weaponBlueprints)if(!craftedItems.includes(weapon.name))craftedItems.push(weapon.name);
+blackKnightBulletLevel=5;
+try{localStorage.setItem('bluunbi_black_knight_bullet_level','5')}catch(_){}
+earnedAchievements=[...new Set([...earnedAchievements,'master-player-level-165'])];
+saveUnlockInventory();refreshBikeUnlockSign();refreshHomeLevelUnlocks();restoreUnlockedHomeItems();
+runtimeSystems.saveSystem.save(capturePlayerState(),true);
+toastMsg('MASTER PLAYER · LEVEL 165 · ALL CURRENT UNLOCKS OWNED');
 updateHud();requestAnimationFrame(animate);
