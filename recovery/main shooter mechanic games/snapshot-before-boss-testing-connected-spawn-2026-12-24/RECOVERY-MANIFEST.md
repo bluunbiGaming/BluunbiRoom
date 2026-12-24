@@ -1,10 +1,7 @@
 # Pre-edit recovery snapshot — Boss Testing connected spawn
 
-Created before edits on 2026-12-24.
+Created before game edits on 2026-12-24. This snapshot preserves the complete 32-file current project tree at original relative paths under this folder. Restore by copying the files back to repository root at the same paths. Permanent Master Bluunbi Room Shooter archive remains untouched.
 
-This snapshot preserves the complete 32-file current project tree at original relative paths under this folder. Restore by copying these files back to the repository root at the same paths. Permanent Master Bluunbi Room Shooter archive was not changed.
-
-Files:
 - `.github/workflows/static.yml` — b94e1b3e94d2e5325ed307e8350057f899d8f12a
 - `ADD-FIVE-ROOM-BACKGROUNDS-HERE.txt` — 649705011b6ad55e05c51ce154fc6875d9000293
 - `ADD-FURNITURE-ART-HERE.txt` — 108e8ac96eb34867e39b325cb9a88adabc7230f9

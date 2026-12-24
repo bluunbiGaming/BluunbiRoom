@@ -1,0 +1,1 @@
+Recovery snapshot created before the 2026-12-23 bosses testing room size and dragon flight update. Contains the exact original bosses-testing.js source. For game edits: snapshot first, update the correct repository, commit changes, wait for GitHub Actions deployment queue, inspect run status/conclusion, and verify deployment before reporting completion.
