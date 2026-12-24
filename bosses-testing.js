@@ -27,9 +27,9 @@ export function buildBossTestingWorld(THREE, root, scene, enemies) {
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(5.8, 1.1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(canvas), transparent: true, side: THREE.DoubleSide }));
     mesh.position.set(x, 3.4, -4); root.add(mesh);
   }
-  function character(x, z, color, faction, minion, index) {
+  function character(x, z, color, faction, minion, index, minionName = '') {
     const g = new THREE.Group(); g.position.set(x, 0, z);
-    g.userData = { hp: 999999, big: !minion, world: 'bosses_testing', testingFrozen: true, faction, minionType: minion ? faction : null, leader: !minion };
+    g.userData = { hp: 999999, big: !minion, world: 'bosses_testing', testingFrozen: true, faction, minionType: minion ? minionName : null, leader: !minion };
     const armor = new THREE.MeshStandardMaterial({ color, roughness: .82, metalness: faction === 'Business Tycoon' ? .22 : .05 });
     const skinColor = faction === 'Angry Witch' ? 0xcab5d9 : faction === 'Huge Dragon' ? 0x8d4b2d : faction === 'Giant Alien' ? 0x8bd0c2 : 0xb58b70;
     const body = new THREE.Mesh(new THREE.CapsuleGeometry(minion ? .34 : .58, minion ? .5 : 1.05, 5, 10), armor);
@@ -47,6 +47,6 @@ export function buildBossTestingWorld(THREE, root, scene, enemies) {
     if (faction === 'Werewolf') { for (const side of [-1,1]) { const ear = new THREE.Mesh(new THREE.ConeGeometry(.13,.38,6), accent); ear.position.set(side*.18,2.12,.02); g.add(ear); } }
     scene.add(g); enemies.push(g);
   }
-  factions.forEach((f, i) => { const x = -54 + i*12; sign(f.boss, x, f.color); character(x, -8, f.color, f.boss, false, i); f.minions.forEach((m, j) => character(x-4+j*2, -17-(j%2)*2, f.color, f.boss, true, j)); });
+  factions.forEach((f, i) => { const x = -54 + i*12; sign(f.boss, x, f.color); character(x, -8, f.color, f.boss, false, i); f.minions.forEach((m, j) => character(x-4+j*2, -17-(j%2)*2, f.color, f.boss, true, j, m)); });
   return factions;
 }
