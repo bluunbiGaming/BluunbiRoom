@@ -63,11 +63,11 @@ export function buildMainlandWorld(THREE,root){
  box(52,.55,38,concrete,hbX+48,.35,hbZ-35);
  for(let xx=0;xx<3;xx++){const laneX=hbX+30+xx*18;box(1,.18,29,gold,laneX,.78,hbZ-35);box(9,.25,2,roof,laneX,.9,hbZ-49);box(9,.25,2,roof,laneX,.9,hbZ-21);}
  for(let i=0;i<3;i++){const target=add(new THREE.CylinderGeometry(1.1,1.1,.35,20),glow,hbX+30+i*18,1.05,hbZ-35);target.rotation.x=Math.PI/2;}
- // Transporter Hub: three portal arches with generous 12-unit spacing.
+ // Transporter Hub: four portal arches with generous 12-unit spacing.
  box(80,.5,36,concrete,hbX-6,.32,hbZ+43);
  const districtTravelPads=[];const hubDestinations=[['homebase','HOME BASE',-350,-350],['bosses_testing','BOSSES',350,-350],['city','EARTH CITY',383,317],['playerhome','PLAYER HOME',-350,378]];
  for(let i=0;i<4;i++){const x=hbX-30+i*20;box(1,8,1,glow,x-4,4,hbZ+43);box(1,8,1,glow,x+4,4,hbZ+43);box(9,.7,1,glow,x,8,hbZ+43);add(new THREE.TorusGeometry(3.1,.16,10,32),glow,x,4,hbZ+42.2).rotation.y=Math.PI/2;add(new THREE.CylinderGeometry(3.4,3.7,.22,32),glow,x,.52,hbZ+43);districtTravelPads.push({destination:hubDestinations[i][0],label:hubDestinations[i][1],x,z:hbZ+43,targetX:hubDestinations[i][2],targetZ:hubDestinations[i][3]});}
- districtSign('HOME BASE DISTRICT',hbX,hbZ-88,0x7af5ff);
+ districtSign('HOME BASE DISTRICT',hbX,hbZ-88,0x7af5ff);districtSign('HOME BASE',hbX-43,hbZ-55,0x7af5ff);districtSign('TEST ROOM',hbX+48,hbZ-58,0x7af5ff);districtSign('TRANSPORTER HUB',hbX-6,hbZ+22,0x7af5ff);
  // BOSSES DISTRICT — three large separated testing pads plus leader/minion inspection rows.
  const bdX=350,bdZ=-350;box(214,.18,214,mat(0x343c48),bdX,.02,bdZ);
  box(92,.5,76,concrete,bdX-50,.3,bdZ-42);box(92,.5,76,concrete,bdX+50,.3,bdZ-42);
@@ -76,7 +76,7 @@ export function buildMainlandWorld(THREE,root){
  for(let i=0;i<50;i++){const col=i%10,row=Math.floor(i/10),x=bdX-82+col*18.2,z=bdZ+28+row*10.5;add(new THREE.CylinderGeometry(.72,.9,.45,10),glow,x,.48,z);add(new THREE.CapsuleGeometry(.42,.95,3,6),mat(i%2?0x657b91:0x8b6759),x,1.35,z);}
  // Dedicated boss arena is kept clear from the lineup and minion inspection rows.
  const bossArena=add(new THREE.TorusGeometry(25,.55,12,64),gold,bdX,1,bdZ-3);bossArena.rotation.x=Math.PI/2;
- box(46,.3,3,roof,bdX,1.2,bdZ+83);districtSign('BOSSES DISTRICT · 10 LEADERS / 50 MINIONS',bdX,bdZ-94,0xffc36b);
+ box(46,.3,3,roof,bdX,1.2,bdZ+83);districtSign('BOSSES DISTRICT · 10 LEADERS / 50 MINIONS',bdX,bdZ-94,0xffc36b);districtSign('BOSS ARENA',bdX,bdZ-34,0xffc36b);districtSign('BOSS LINEUP · 10 LEADERS',bdX-50,bdZ-88,0xffc36b);districtSign('MINION LINEUP · 50',bdX+42,bdZ+82,0xffc36b);
  // EARTH · CITY DISTRICT — separated blocks, storefronts, sidewalks and street traffic.
  const ecX=350,ecZ=350;box(214,.18,214,mat(0x557b4c),ecX,.02,ecZ);
  // Internal city streets run only through the gaps between the tower blocks.
@@ -97,7 +97,7 @@ export function buildMainlandWorld(THREE,root){
  box(12,.25,9,gold,phX,.85,phZ+16);
  for(let i=0;i<5;i++){const x=phX-40+i*20;box(1,7,1,glow,x,3.5,phZ+58);box(8,.6,1,glow,x,7,phZ+58);add(new THREE.TorusGeometry(2.5,.14,10,28),glow,x,3.6,phZ+57.2).rotation.y=Math.PI/2;}
  for(let i=0;i<18;i++){const x=phX-88+(i*31%176),z=phZ-88+(i*47%176);if((Math.abs(x-phX)<42&&Math.abs(z-phZ)<40)||(Math.abs(x-phX)<52&&Math.abs(z-(phZ+58))<13))continue;add(new THREE.CylinderGeometry(.45,.65,3.4,7),trunk,x,1.7,z);add(new THREE.ConeGeometry(3.1,6,7),tree,x,6,z);}
- districtSign('PLAYER HOME DISTRICT · HOME & PORTALS',phX,phZ-103,0x91ffad);
+ districtSign('PLAYER HOME DISTRICT · HOME & PORTALS',phX,phZ-103,0x91ffad);districtSign('PERSONAL HOME',phX,phZ-39,0x91ffad);districtSign('HOME PORTALS',phX,phZ+46,0x91ffad);
  // Clear route markers and street lamps make the connections readable at ground level.
  for(const [x,z] of [[hbX,hbZ],[bdX,bdZ],[ecX,ecZ],[phX,phZ]]){lampPost(x-104,z-104);lampPost(x+104,z-104);lampPost(x-104,z+104);lampPost(x+104,z+104);}
 
