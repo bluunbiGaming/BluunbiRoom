@@ -88,3 +88,11 @@ Use this process for every future game edit and recovery restore. This workflow 
 - Knight look includes dark full plate, closed crowned helmet, glowing red visor/runes, shield and long sword; leader remains scaled with the existing boss-size system.
 - The room remains an inspection/test lineup: characters are frozen dummy displays, not combat AI.
 - Preserve game systems, create a full pre-change recovery snapshot before edits, verify source and commit, and check Actions before reporting deployment.
+
+
+## Black Knight Bullet Upgrade Machine (2026-12-23)
+- Full pre-change snapshot saved in `recovery/main shooter mechanic games/black-knight-bullet-upgrade-machine-before-2026-12-23/` before editing.
+- Added central-floor BLACK KNIGHT BULLET UPGRADE machine in Bosses Testing. Walk up and press USE to access five-tier ammo upgrade menu.
+- Player weapon bullets gain tier-based damage, velocity, size and fire trails. Level 1 is plain yellow with no blaze; levels 2-5 progressively stronger visible fire, level 5 intense blazing rounds.
+- Upgrade levels persist in localStorage for this browser/device. RAM costs for tiers 2-5: 90, 180, 320, 500.
+- Preserve all existing maps, mechanics, machines, bosses, and recovery workflow. Verify JS syntax, commit and check Actions deployment before reporting live.
