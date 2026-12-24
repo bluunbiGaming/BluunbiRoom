@@ -96,3 +96,10 @@ Use this process for every future game edit and recovery restore. This workflow 
 - Player weapon bullets gain tier-based damage, velocity, size and fire trails. Level 1 is plain yellow with no blaze; levels 2-5 progressively stronger visible fire, level 5 intense blazing rounds.
 - Upgrade levels persist in localStorage for this browser/device. RAM costs for tiers 2-5: 90, 180, 320, 500.
 - Preserve all existing maps, mechanics, machines, bosses, and recovery workflow. Verify JS syntax, commit and check Actions deployment before reporting live.
+
+
+## Black Knight story mission / player bullet machine lock (2026-12-23)
+- Before this edit, full files saved at `recovery/main shooter mechanic games/black-knight-story-mission-player-upgrade-before-2026-12-23/` with manifest.
+- Player (not boss) owns five-tier bullet upgrade progression. Machine is locked until player beats the Black Knight story boss.
+- Bosses Testing carries story mission sign; use player upgrade machine and start the mission, defeat boss, receive rewards and unlock machine. Completion stored locally on device.
+- Keep recovery-first policy; preserve all game systems. Story mission combat, boss projectile collision, unlock flag and player machine gate were added in game.js; boss story sign in bosses-testing.js.
