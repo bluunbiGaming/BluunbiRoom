@@ -32,7 +32,7 @@ export function addProceduralNature(scene, mobile=false, options={}){
 }
 export function burstParticles(scene,point,color,count=24,style='impact'){
  const group=new THREE.Group();group.name='FX_'+style;const additive=style==='magic'||style==='muzzle';
- for(let i=0;i<count;i++){const size=style==='blood'?.025+Math.random()*.045:.025+Math.random()*.075;const m=new THREE.Mesh(new THREE.SphereGeometry(size,5,4),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.96,depthWrite:false,blending:additive?THREE.AdditiveBlending:THREE.NormalBlending}));m.position.copy(point);m.userData.velocity=new THREE.Vector3((Math.random()-.5)*(style==='blood'?2.3:5),Math.random()*(style==='blood'?2.2:4.5),(Math.random()-.5)*(style==='blood'?2.3:5));m.userData.life=.45+Math.random()*.75;group.add(m)}
+ for(let i=0;i<count;i++){const size=style==='blood'?.025+Math.random()*.045:.025+Math.random()*.075;const m=new THREE.Mesh(new THREE.SphereGeometry(size,5,4),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.96,depthWrite:false,blending:additive?THREE.AdditiveBlending:THREE.NormalBlending}));m.position.copy(point);m.userData.velocity=new THREE.Vector3((Math.random()-.5)*(style==='blood'?2.3:5),Math.random()*(style==='blood'?2.2:4.5),(Math.random()-.5)*(style==='blood'?2.3:5));m.userData.life=style==='blood'?1.0:.45+Math.random()*.75;group.add(m)}
  scene.add(group);return group;
 }
 export function addEnemyBulletWound(enemy,worldPoint,color=0xb51e2c){
