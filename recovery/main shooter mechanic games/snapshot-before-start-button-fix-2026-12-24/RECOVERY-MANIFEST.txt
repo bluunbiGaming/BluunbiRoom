@@ -1,5 +1,0 @@
-Recovery snapshot created before Start Game click handler fix, 2026-12-24.
-Repository: bluunbiGaming/BluunbiRoom
-Base commit: cb418633e95e055d560d4ba03d7a0b9eb27e483d
-Tree: cb418633e95e055d560d4ba03d7a0b9eb27e483d
-Copied 32 tracked source files with exact blob IDs; historical recovery folders are not recursively duplicated.
