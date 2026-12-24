@@ -1,19 +1,23 @@
-# Main Homeland — isolated project copy
+# Main Homeland
 
-This directory is a separate copy of the Bluunbi Room project source, created from commit f14fc1734ffe08412a05a669986892fb3a6c5652.
+Main Homeland is a separate playable copy under `main-homeland/`. The original root shooter game and the permanent Master Bluunbi Room Shooter recovery archive remain separate and untouched.
 
-## Intended four-map layout
-1. Home Base — Test Room and Transporter Hub
-2. Bosses Testing — Boss and Minion Lineup
-3. Earth — City District
-4. Player Home — Personal Home and Portals
+## Connected 2×2 layout
 
-## Safety
-- The original repository-root game files are not modified by this copy.
-- All copied source files point to the same Git blobs as the source revision; this is an exact file copy.
-- The master recovery archive under `recovery/Master Bluunbi Room Shooter/` is untouched.
-- This is a source-copy stage, not yet the finished combined 2×2 world. The copied app still contains its previous Homeland district teleport implementation; do not treat it as the final map integration.
-- Next work must integrate the four original map implementations into one connected world within this folder only, then validate the independent phone entry and deployment.
+- Top-left: Home Base — the original Test Room and Transporter Hub.
+- Top-right: Bosses Testing — the original boss/minion inspection arena and machine lineup.
+- Bottom-left: Player Home — the original personal home, build/placement system, and portals.
+- Bottom-right: Earth – City — the original city district, traffic, pedestrians, and daily lighting.
 
-Source commit: f14fc1734ffe08412a05a669986892fb3a6c5652
-Copied root files: 32
+The four districts are joined by walkable road connectors. Crossing into a district activates its environment and local runtime systems; walking onto a connector switches to the outdoor travel environment. District roots remain in the connected world instead of being destroyed and rebuilt at every boundary.
+
+## Integration notes
+
+- The existing map builders are reused rather than replacing the maps with new stand-ins.
+- Bosses Testing, Earth City, and Player Home are positioned as separate roots around the original Home Base.
+- Bosses Testing characters are parented to the arena root so the full lineup moves with its environment.
+- Bosses Testing remains an inspection/test display, matching the source game's behavior.
+- Player Home has walk-through exits to both connecting roads; its portals and home placement system remain available.
+- The original separate map/travel modes remain available outside Main Homeland.
+
+This is the first zone-integration pass. Browser playtesting is still required to verify collision edges, all machine interactions, portals, furniture placement, traffic, and every transition before calling the world finished.
