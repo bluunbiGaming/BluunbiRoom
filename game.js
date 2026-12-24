@@ -1942,7 +1942,7 @@ function createBloodWound(enemy,impactPoint,color){
  const center=new THREE.Vector3(enemy.position.x,enemy.position.y+1.08,enemy.position.z);
  const normal=impactPoint.clone().sub(center);if(normal.lengthSq()<.0001)normal.set(0,0,1);normal.normalize();
  const localPoint=enemy.worldToLocal(impactPoint.clone());
- const localNormal=normal.clone();enemy.worldToLocal(center.clone().add(normal)).sub(enemy.worldToLocal(center.clone())).normalize();
+ const localNormal=enemy.worldToLocal(impactPoint.clone().add(normal)).sub(localPoint).normalize();
  const mark=new THREE.Mesh(new THREE.SphereGeometry(.052,7,5),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.98,depthWrite:false}));
  mark.position.copy(localPoint).addScaledVector(localNormal,.045);mark.scale.set(1,.82,.45);mark.name='PersistentColorBloodWound';enemy.add(mark);
 }

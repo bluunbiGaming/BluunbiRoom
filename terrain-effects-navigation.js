@@ -17,13 +17,13 @@ export function burstParticles(scene,point,color,count=18){const group=new THREE
 /* Recast/Detour runtime navmesh and reusable path queries for all combat NPCs. */
 export async function initializeRecastNavigation(){
  try{
-  const R=await import('https://esm.sh/recast-navigation@0.44.0?bundle');
+  const [R,G]=await Promise.all([import('https://esm.sh/recast-navigation@0.44.0?bundle'),import('https://esm.sh/recast-navigation@0.44.0/generators?bundle')]);
   await R.init();
   // Initial shared walkable ground polygon. Future authored level meshes can replace this
   // input without changing NPC steering or path-query APIs.
   const positions=[-100,0,-100, 100,0,-100, 100,0,100, -100,0,100];
   const indices=[0,2,1,0,3,2];
-  const generated=R.generateSoloNavMesh(positions,indices,{
+  const generated=G.generateSoloNavMesh(positions,indices,{
    cs:.3,ch:.2,walkableSlopeAngle:45,walkableHeight:2,walkableClimb:.5,walkableRadius:.35,
    maxEdgeLen:12,maxSimplificationError:1.3,minRegionArea:8,mergeRegionArea:20,
    maxVertsPerPoly:6,detailSampleDist:6,detailSampleMaxError:1
