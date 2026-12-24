@@ -1744,7 +1744,7 @@ function startGame(){
     updateRoomActionPrompt();
     objective.textContent='BOSSES TESTING · Inspect 10 boss factions and 50 paused minions. No combat or enemy movement.';
     if(startButton)startButton.disabled=true;
-    toastMsg('STARTING DIRECTLY IN BOSSES TESTING');enterCombatWorld('bosses_testing');player.position.set(0,.12,8);yaw=0;player.rotation.y=0;applyCombatWeaponPose();objective.textContent='BOSSES TESTING · Spawned in the testing room. Inspect the 10 factions, minions and stations, or test shooting.';
+    toastMsg('STARTING DIRECTLY IN BOSSES TESTING');enterCombatWorld('bosses_testing');player.position.set(0,.12,8);yaw=0;player.rotation.y=0;player.userData.shirtMaterial.color.setHex(0xf4f4f0);equippedOutfit='BLUUNBI WHITE TEE';applyCombatWeaponPose();objective.textContent='BOSSES TESTING · Spawned in the testing room. Inspect the 10 factions, minions and stations, or test shooting.';
   }catch(error){
     console.error('BLUUNBI ROOM failed to start:',error);
     if(startButton){startButton.disabled=false;startButton.textContent='TRY AGAIN';}
@@ -2610,7 +2610,9 @@ if(restoredState){
   if(Number.isFinite(restoredState.homeLevel))homeLevel=Math.max(1,restoredState.homeLevel);
   if(Number.isFinite(restoredState.relationshipPoints))relationshipPoints=THREE.MathUtils.clamp(restoredState.relationshipPoints,0,120);
   if(restoredState.partnerType==='girlfriend'||restoredState.partnerType==='boyfriend')partnerType=restoredState.partnerType;
+  // Ignore the saved blue outfit at startup: this build always boots in the clean white tee.
   if(!legacyDeveloperSave&&typeof restoredState.equippedOutfit==='string')equipOutfit(restoredState.equippedOutfit);
+  player.userData.shirtMaterial.color.setHex(0xf4f4f0);equippedOutfit='BLUUNBI WHITE TEE';
   if(!legacyDeveloperSave&&Array.isArray(restoredState.ownedItems)){ownedItems.splice(0,ownedItems.length,...restoredState.ownedItems.filter(x=>typeof x==='string'))}
   if(!legacyDeveloperSave&&Array.isArray(restoredState.earnedAchievements))earnedAchievements=restoredState.earnedAchievements.filter(x=>typeof x==='string');
   if(!legacyDeveloperSave&&Number.isFinite(restoredState.scrap))scrap=Math.max(0,restoredState.scrap);
