@@ -31,6 +31,7 @@ export function buildBossTestingWorld(THREE, root, scene, enemies) {
     limb(new THREE.CylinderGeometry(.09,.12,.65,10),dark,-.14,.42,0,0,-.04);limb(new THREE.CylinderGeometry(.09,.12,.65,10),dark,.14,.42,0,0,.04);
     limb(new THREE.BoxGeometry(.23,.12,.4),dark,-.14,.08,-.08);limb(new THREE.BoxGeometry(.23,.12,.4),dark,.14,.08,-.08);
     for(const ex of [-.1,.1])limb(new THREE.SphereGeometry(.04,8,8),bright,ex,2.1,-.19);
+    if(type==='human'&&(faction==='Blood Crew Boss'||faction==='Crip Crew Boss')){const capColor=faction==='Blood Crew Boss'?0xc91e35:0x245dcc;const capMat=mat(capColor,.72);limb(new THREE.SphereGeometry(.255,16,10,0,Math.PI*2,0,Math.PI*.58),capMat,0,2.08,.035);limb(new THREE.CylinderGeometry(.245,.245,.045,16),capMat,0,2.13,.035);const brim=new THREE.Mesh(new THREE.BoxGeometry(.34,.035,.22),capMat);brim.position.set(0,2.08,-.19);brim.castShadow=true;g.add(brim);limb(new THREE.BoxGeometry(.075,.035,.035),mat(0xf0e9e2,.45),0,2.12,-.015)}
     if(type==='human'||type==='engineer'||type==='chef'){
       limb(new THREE.BoxGeometry(.58,.14,.12),accent,0,1.7,.03); // collar/shoulder trim
       if(type==='human'){limb(new THREE.CylinderGeometry(.08,.08,.56,8),dark,.4,1.25,-.02,0,-.28);limb(new THREE.BoxGeometry(.09,.16,.16),accent,.4,1.52,-.02)}
