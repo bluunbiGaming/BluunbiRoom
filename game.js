@@ -1533,7 +1533,7 @@ function buildOutside(){
 function buildCombatWorld(id){
  if(!recastNavPromise)recastNavPromise=initializeRecastNavigation().then(nav=>{recastNav=nav;if(nav?.ready){enemies.forEach(e=>{e.userData.navigation={provider:'Recast/Detour',navReady:true,routingEnabled:false,agentRadius:.35,agentHeight:2}});console.info('NPC navigation data attached; routing intentionally disabled for this testing phase')}}).catch(error=>console.warn('Recast setup deferred:',error));
  if(combatWorldRoot)scene.remove(combatWorldRoot);combatWorldRoot=new THREE.Group();scene.add(combatWorldRoot);const r=combatWorldRoot;
- if(id==='mainland'){scene.background=new THREE.Color(0x8bbde0);scene.fog=new THREE.Fog(0x8bbde0,170,850);buildMainlandWorld(THREE,r);combatReturnPoint.set(0,0,12);return;}
+ if(id==='mainland'){scene.background=new THREE.Color(0x8bbde0);scene.fog=new THREE.Fog(0x8bbde0,170,850);buildMainlandWorld(THREE,r);combatReturnPoint.set(0,0,25);return;}
  if(id==='bosses_testing'){scene.background=new THREE.Color(0x101b2b);scene.fog=new THREE.Fog(0x101b2b,125,245);buildBossTestingWorld(THREE,r,scene,enemies);combatReturnPoint.set(35,0,-3.5);return;}
  if(id==='homebase_boss'){
   // Duplicate the complete home-base scene as a separate combat destination.
