@@ -47,6 +47,6 @@ export function buildBossTestingWorld(THREE, root, scene, enemies) {
     if (faction === 'Werewolf') { for (const side of [-1,1]) { const ear = new THREE.Mesh(new THREE.ConeGeometry(.13,.38,6), accent); ear.position.set(side*.18,2.12,.02); g.add(ear); } }
     scene.add(g); enemies.push(g);
   }
-  factions.forEach((f, i) => { const x = -54 + i*12; sign(f.boss, x, f.color); character(x, -8, f.color, f.boss, false, i); f.minions.forEach((m, j) => character(x-4+j*2, -17-(j%2)*2, f.color, f.boss, true, j, m)); });
+  factions.forEach((f, i) => { const x = -54 + i*12; sign(f.boss, x, f.color); character(x, -20, f.color, f.boss, false, i); f.minions.forEach((m, j) => character(x-4+j*2, -7-(j%2)*2, f.color, f.boss, true, j, m)); });
   return factions;
 }
