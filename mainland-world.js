@@ -40,12 +40,13 @@ export function buildMainlandWorld(THREE,root){
  const roadStrip=(x,z,w,d)=>{box(w,.12,d,districtRoad,x,.08,z);if(w>=d){box(w,.08,2.2,districtSidewalk,x,.16,z-d/2+1.1);box(w,.08,2.2,districtSidewalk,x,.16,z+d/2-1.1);}else{box(2.2,.08,d,districtSidewalk,x-w/2+1.1,.16,z);box(2.2,.08,d,districtSidewalk,x+w/2-1.1,.16,z);}};
  // Two broad cross-town avenues and four uninterrupted branches join all districts.
  roadStrip(0,0,28,1040);roadStrip(0,0,1040,28);
- roadStrip(-350,0,20,980);roadStrip(350,0,20,980);
- roadStrip(0,-350,980,20);roadStrip(0,350,980,20);
+ roadStrip(-450,0,20,980);roadStrip(450,0,20,980);
+ roadStrip(0,-450,980,20);roadStrip(0,450,980,20);
  for(let n=-480;n<=480;n+=24){box(.22,.025,1.4,laneLine,n,.16,0);box(1.4,.025,.22,laneLine,0,.16,n);}
  const districtSign=(name,x,z,color=0x65eaff)=>{const c=document.createElement('canvas');c.width=768;c.height=160;const q=c.getContext('2d');q.fillStyle='#071522';q.fillRect(0,0,768,160);q.strokeStyle='#'+color.toString(16).padStart(6,'0');q.lineWidth=7;q.strokeRect(5,5,758,150);q.fillStyle='#fff';q.textAlign='center';q.font='bold 42px Arial';q.fillText(name,384,98);const m=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,side:THREE.DoubleSide});const s=add(new THREE.PlaneGeometry(25,5.2),m,x,17,z,false);s.rotation.y=Math.PI;};
  const lampPost=(x,z)=>{add(new THREE.CylinderGeometry(.16,.24,7,8),roof,x,3.5,z);add(new THREE.BoxGeometry(2.2,.2,.5),gold,x,7,z);const light=new THREE.PointLight(0xffe4a6,.35,16);light.position.set(x,6.7,z);root.add(light);};
  const streetCar=(x,z,color,rot=0)=>{const g=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(5.2,1.25,9),mat(color,.48,.25));body.position.y=.95;g.add(body);const cabin=new THREE.Mesh(new THREE.BoxGeometry(4.2,1.25,4.2),glass);cabin.position.set(0,2,0);g.add(cabin);for(const xx of [-2.65,2.65])for(const zz of [-2.8,2.8]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.62,.62,.35,12),roof);wheel.rotation.z=Math.PI/2;wheel.position.set(xx,.55,zz);g.add(wheel);}g.position.set(x,.05,z);g.rotation.y=rot;root.add(g);};
+ streetCar(-205,0,0xc94d45,Math.PI/2);streetCar(205,0,0xe0c34f,Math.PI/2);streetCar(0,-205,0x477cbb,0);streetCar(0,205,0x5b9b68,0);
  // HOME BASE DISTRICT — three separate, walk-through buildings with wide yards between them.
  const hbX=-350,hbZ=-350;
  box(214,.18,214,districtGrass,hbX,.02,hbZ);
