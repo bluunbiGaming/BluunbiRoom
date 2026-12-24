@@ -2425,9 +2425,30 @@ mapBack.addEventListener('click',()=>{mapView.hidden=true;mainlandMapOpen=false;
 phoneButton.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();phonePanel.classList.add('open');syncMenuScrollState();playUiTone(520)});
 const allMapsView=document.getElementById('allMapsView');
 document.getElementById('phoneAllMaps').addEventListener('click',()=>{document.getElementById('phoneScreen').querySelectorAll(':scope > .phoneApp,:scope > p').forEach(el=>el.hidden=true);document.getElementById('phoneTitle').hidden=true;document.getElementById('phoneSubtitle').hidden=true;allMapsView.hidden=false;playUiTone(700)});
+const homelandView=document.getElementById('homelandView');
+document.getElementById('phoneHomeland').addEventListener('click',()=>{document.getElementById('phoneScreen').querySelectorAll(':scope > .phoneApp,:scope > p').forEach(el=>el.hidden=true);document.getElementById('phoneTitle').hidden=true;document.getElementById('phoneSubtitle').hidden=true;homelandView.hidden=false;playUiTone(740)});
+document.getElementById('homelandBack').addEventListener('click',()=>{homelandView.hidden=true;document.getElementById('phoneScreen').querySelectorAll(':scope > .phoneApp,:scope > p').forEach(el=>el.hidden=false);document.getElementById('phoneTitle').hidden=false;document.getElementById('phoneSubtitle').hidden=false;playUiTone(500)});
+function teleportToHomeland(destination){
+ phonePanel.classList.remove('open');homelandView.hidden=true;
+ document.getElementById('phoneScreen').querySelectorAll(':scope > .phoneApp,:scope > p').forEach(el=>el.hidden=false);
+ document.getElementById('phoneTitle').hidden=false;document.getElementById('phoneSubtitle').hidden=false;syncMenuScrollState();
+ if(combatWorldMode)returnFromCombatWorld();if(cityWorldMode)returnFromEarthCity();if(playerHomeMode)returnFromPlayerHome();
+ const centers={
+  homebase:{x:-350,z:-350,label:'HOME BASE DISTRICT'},
+  bosses_testing:{x:350,z:-350,label:'BOSSES DISTRICT'},
+  city:{x:350,z:350,label:'EARTH · CITY DISTRICT'},
+  playerhome:{x:-350,z:350,label:'PLAYER HOME DISTRICT'}
+ };
+ const district=centers[destination];if(!district)return;
+ enterCombatWorld('mainland');
+ player.position.set(district.x,.12,district.z);yaw=0;player.rotation.y=0;
+ objective.textContent=district.label+' · You arrived at the center of this district. Explore the connected Homeland.';
+ toastMsg('HOMELAND · '+district.label);playSfx('travel');
+}
+document.getElementById('homelandList').querySelectorAll('[data-homeland-destination]').forEach(button=>button.addEventListener('click',()=>teleportToHomeland(button.dataset.homelandDestination)));
 document.getElementById('allMapsBack').addEventListener('click',()=>{allMapsView.hidden=true;document.getElementById('phoneScreen').querySelectorAll(':scope > .phoneApp,:scope > p').forEach(el=>el.hidden=false);document.getElementById('phoneTitle').hidden=false;document.getElementById('phoneSubtitle').hidden=false;playUiTone(500)});
 function teleportFromPhone(destination){
- phonePanel.classList.remove('open');allMapsView.hidden=true;document.getElementById('phoneScreen').querySelectorAll(':scope > .phoneApp,:scope > p').forEach(el=>el.hidden=false);document.getElementById('phoneTitle').hidden=false;document.getElementById('phoneSubtitle').hidden=false;syncMenuScrollState();
+ phonePanel.classList.remove('open');allMapsView.hidden=true;homelandView.hidden=true;document.getElementById('phoneScreen').querySelectorAll(':scope > .phoneApp,:scope > p').forEach(el=>el.hidden=false);document.getElementById('phoneTitle').hidden=false;document.getElementById('phoneSubtitle').hidden=false;syncMenuScrollState();
  if(combatWorldMode)returnFromCombatWorld();if(cityWorldMode)returnFromEarthCity();if(playerHomeMode)returnFromPlayerHome();
  const districtSpawns={homebase:{x:-350,z:-350,label:'HOME BASE DISTRICT'},bosses_testing:{x:350,z:-350,label:'BOSSES DISTRICT'},city:{x:383,z:317,label:'EARTH · CITY DISTRICT'},playerhome:{x:-350,z:378,label:'PLAYER HOME DISTRICT'}};const district=districtSpawns[destination];if(district){enterCombatWorld('mainland');player.position.set(district.x,.12,district.z);yaw=0;player.rotation.y=0;objective.textContent=district.label+' · Explore the connected open world. Follow the roads to the other districts.';toastMsg('ARRIVED AT '+district.label);playSfx('travel');}else enterCombatWorld(destination);
 }

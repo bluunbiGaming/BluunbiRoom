@@ -265,6 +265,14 @@
 #allMapsList button small{display:block;margin-top:5px;color:#c5b6da;font:400 10px Arial,sans-serif;letter-spacing:0}
 #allMapsList button:active{border-color:#70dcf7;background:linear-gradient(110deg,#174458,#29203b)}
 @media(max-height:700px){#allMapsList{max-height:36dvh}#allMapsView .manualCover{padding:10px}#allMapsView .manualCover h3{font-size:22px;margin:8px 0}#allMapsView .manualCover p{margin-bottom:4px}}
+/* HOMELAND phone app: four connected districts only. */
+#homelandView{display:flex;flex-direction:column;gap:10px;min-height:0;max-height:100%;overflow:hidden}
+#homelandView[hidden]{display:none!important}
+#homelandList{display:flex;flex-direction:column;gap:9px;min-height:0;max-height:46dvh;overflow-y:auto;overflow-x:hidden;padding:2px 3px 14px;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y!important;scrollbar-width:thin}
+#homelandList button{flex:0 0 auto;width:100%;min-height:66px;padding:13px;border:1px solid #4f9b83;border-radius:12px;background:linear-gradient(110deg,#153b35,#17212a);color:#f1fff8;text-align:left;font:800 12px Arial,sans-serif;letter-spacing:.5px;touch-action:manipulation}
+#homelandList button small{display:block;margin-top:5px;color:#b9dfd0;font:400 10px Arial,sans-serif;letter-spacing:0}
+#homelandList button:active{border-color:#8af3d0;background:linear-gradient(110deg,#185c4a,#213849)}
+@media(max-height:700px){#homelandList{max-height:40dvh}#homelandView .manualCover{padding:10px}#homelandView .manualCover h3{font-size:22px;margin:8px 0}#homelandView .manualCover p{margin-bottom:4px}}
 </style>
 </head>
 <body>
@@ -288,6 +296,8 @@
       <h2 id="phoneTitle">PLAYER PHONE</h2>
       <p id="phoneSubtitle">Your home-base companion. Open your settings, track your development, or recover from a camera-control glitch.</p>
       <button class="phoneApp" id="phoneAllMaps" type="button"><span class="appIcon">🌐</span><span>ALL MAPS<small>Tap any destination to teleport there instantly</small></span></button>
+      <button class="phoneApp" id="phoneHomeland" type="button"><span class="appIcon">🏡</span><span>HOMELAND<small>Choose one of the four connected districts</small></span></button>
+      <section id="homelandView" hidden><button id="homelandBack" type="button" class="manualBack">← PHONE HOME</button><div class="manualCover"><div class="manualEyebrow">BLUUNBI MOBILE · FOUR DISTRICTS</div><h3>HOME<br>LAND</h3><p>CHOOSE A DISTRICT · ARRIVE AT ITS CENTER</p></div><div id="homelandList"><button data-homeland-destination="homebase">HOME BASE DISTRICT <small>Home Base · Test Room · Transporter Hub</small></button><button data-homeland-destination="bosses_testing">BOSSES DISTRICT <small>Boss arena · 10 boss lineup · 50 minions</small></button><button data-homeland-destination="city">EARTH · CITY DISTRICT <small>City streets · Buildings · Cars</small></button><button data-homeland-destination="playerhome">PLAYER HOME DISTRICT <small>Personal home · Portals</small></button></div></section>
       <section id="allMapsView" hidden><button id="allMapsBack" type="button" class="manualBack">← PHONE HOME</button><div class="manualCover"><div class="manualEyebrow">BLUUNBI MOBILE · QUICK TRAVEL</div><h3>ALL<br>MAPS</h3><p>CHOOSE A DESTINATION TO TELEPORT</p></div><div id="allMapsList"><button data-map-destination="homebase">HOME BASE <small>Test room · transporter hub</small></button><button data-map-destination="playerhome">PLAYER HOME <small>Personal home and portals</small></button><button data-map-destination="city">EARTH · CITY DISTRICT <small>Street life and neighborhood</small></button><button data-map-destination="cruise">CRUISE SHIP / FERRY <small>Deck, casino and cabins</small></button><button data-map-destination="submarine">SUBMARINE <small>Deep ocean and emergency missions</small></button><button data-map-destination="airship">AIRSHIP <small>Floating islands and sky battles</small></button><button data-map-destination="subway">SUBWAY <small>Stations and timed challenges</small></button><button data-map-destination="warehouse">ABANDONED WAREHOUSE <small>Industrial halls and loot</small></button><button data-map-destination="mars">MARS · RED DUNES <small>Alien frontier</small></button><button data-map-destination="neptune">NEPTUNE · FROZEN FRONTIER <small>Ice world and deep-space combat</small></button><button data-map-destination="homebase_boss">BOSS 1 ROOM <small>Boss arena</small></button><button data-map-destination="bosses_testing">BOSSES TESTING <small>Bosses and minion lineup</small></button></div></section>
       <button class="phoneApp" id="phoneMap" type="button"><span class="appIcon">🧭</span><span>MAINLAND MAP<small>Find your location, landmarks and heading</small></span></button>
       <section id="mapView" hidden><button id="mapBack" type="button" class="manualBack">← PHONE HOME</button><div class="manualCover"><div class="manualEyebrow">BLUUNBI MAINLAND · NAVIGATION</div><h3>FIELD<br>MAP</h3><p>YOUR POSITION AND FACING DIRECTION UPDATE LIVE</p></div><div id="mainlandMapWrap"><canvas id="mainlandMap" width="600" height="600" aria-label="Mainland map showing player position and direction"></canvas><div id="mapLegend">▲ YOU ARE HERE · ARROW SHOWS YOUR HEADING</div></div><div id="mapLocationText" class="desktopHint">Location: awaiting map data</div><div class="desktopCard"><strong>LANDMARKS</strong><p>Downtown Safe District · Forest Trails · Fort Bluunbi · Harbor · Subway · Airship Dock</p></div></section>
@@ -325,6 +335,6 @@ function showGameLoadDiagnostic(label,detail){
 window.addEventListener('error',function(e){showGameLoadDiagnostic('GAME SCRIPT ERROR',(e.message||e.type||'Unknown script error')+'\\n'+(e.filename||'')+':'+(e.lineno||''));});
 window.addEventListener('unhandledrejection',function(e){showGameLoadDiagnostic('GAME PROMISE ERROR',e.reason?.stack||e.reason||'Unknown promise error');});
 </script>
-<script type="module" src="game.js?v=four-district-world-final-20261224"></script>
+<script type="module" src="game.js?v=homeland-four-centers-20261224"></script>
 </body>
 </html>
