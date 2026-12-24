@@ -2670,4 +2670,5 @@ if(restoredState){
 // Enter Home Base automatically as soon as the scene and saved state are ready.
 updateHud();
 startGame();
+if(started)enterCombatWorld('bosses_testing');
 requestAnimationFrame(animate);
