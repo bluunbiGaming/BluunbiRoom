@@ -78,9 +78,11 @@ export function buildMainlandWorld(THREE,root){
  box(46,.3,3,roof,bdX,1.2,bdZ+83);districtSign('BOSSES DISTRICT · 10 LEADERS / 50 MINIONS',bdX,bdZ-94,0xffc36b);
  // EARTH · CITY DISTRICT — separated blocks, storefronts, sidewalks and street traffic.
  const ecX=350,ecZ=350;box(214,.18,214,mat(0x557b4c),ecX,.02,ecZ);
+ // Internal city streets run only through the gaps between the tower blocks.
+ roadStrip(ecX-33,ecZ,12,190);roadStrip(ecX+33,ecZ,12,190);roadStrip(ecX,ecZ-33,190,12);roadStrip(ecX,ecZ+33,190,12);
  for(let ix=0;ix<3;ix++)for(let iz=0;iz<3;iz++){const x=ecX-66+ix*66,z=ecZ-66+iz*66,h=16+((ix*7+iz*11)%4)*7,w=25,d=24;box(w,h,d,(ix+iz)%2?brick:blue,x,h/2,z);box(w+.8,.5,d+.8,roof,x,h+.25,z);for(let y=4;y<h-1;y+=4){box(w-2,.35,.2,glass,x,y,z-d/2-.15);box(w-2,.35,.2,glass,x,y,z+d/2+.15);}}
  for(let i=0;i<6;i++){const x=ecX-78+i*31;box(25,5,14,brick,x,2.5,ecZ+86);box(21,2.4,.2,glass,x,2.6,ecZ+78.8);box(19,.3,1.3,gold,x,5.2,ecZ+78);}
- streetCar(ecX-42,ecZ+5,0xc94d45,Math.PI/2);streetCar(ecX+34,ecZ-18,0xe0c34f,Math.PI/2);streetCar(ecX+2,ecZ+54,0x477cbb,0);
+ streetCar(ecX-33,ecZ-20,0xc94d45,0);streetCar(ecX+33,ecZ+20,0xe0c34f,0);streetCar(ecX+15,ecZ+33,0x477cbb,Math.PI/2);
  for(let x=ecX-90;x<=ecX+90;x+=30){lampPost(x,ecZ-94);lampPost(x,ecZ+94);}
  districtSign('EARTH · CITY DISTRICT',ecX,ecZ-102,0x83eaff);
  // PLAYER HOME DISTRICT — detached home, yard and portals; walls are intentionally low/open.
@@ -93,7 +95,7 @@ export function buildMainlandWorld(THREE,root){
  box(8,1.2,3,homeTrim,phX-20,1.5,phZ-18);box(7,1.1,3,homeTrim,phX+20,1.45,phZ-18);
  box(12,.25,9,gold,phX,.85,phZ+16);
  for(let i=0;i<5;i++){const x=phX-40+i*20;box(1,7,1,glow,x,3.5,phZ+58);box(8,.6,1,glow,x,7,phZ+58);add(new THREE.TorusGeometry(2.5,.14,10,28),glow,x,3.6,phZ+57.2).rotation.y=Math.PI/2;}
- for(let i=0;i<18;i++){const x=phX-88+(i*31%176),z=phZ-88+(i*47%176);if(Math.abs(x-phX)<42&&Math.abs(z-phZ)<40)continue;add(new THREE.CylinderGeometry(.45,.65,3.4,7),trunk,x,1.7,z);add(new THREE.ConeGeometry(3.1,6,7),tree,x,6,z);}
+ for(let i=0;i<18;i++){const x=phX-88+(i*31%176),z=phZ-88+(i*47%176);if((Math.abs(x-phX)<42&&Math.abs(z-phZ)<40)||(Math.abs(x-phX)<52&&Math.abs(z-(phZ+58))<13))continue;add(new THREE.CylinderGeometry(.45,.65,3.4,7),trunk,x,1.7,z);add(new THREE.ConeGeometry(3.1,6,7),tree,x,6,z);}
  districtSign('PLAYER HOME DISTRICT · HOME & PORTALS',phX,phZ-103,0x91ffad);
  // Clear route markers and street lamps make the connections readable at ground level.
  for(const [x,z] of [[hbX,hbZ],[bdX,bdZ],[ecX,ecZ],[phX,phZ]]){lampPost(x-104,z-104);lampPost(x+104,z-104);lampPost(x-104,z+104);lampPost(x+104,z+104);}
