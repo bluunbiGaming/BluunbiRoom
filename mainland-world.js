@@ -64,8 +64,9 @@ export function buildMainlandWorld(THREE,root){
  for(let xx=0;xx<3;xx++){const laneX=hbX+30+xx*18;box(1,.18,29,gold,laneX,.78,hbZ-35);box(9,.25,2,roof,laneX,.9,hbZ-49);box(9,.25,2,roof,laneX,.9,hbZ-21);}
  for(let i=0;i<3;i++){const target=add(new THREE.CylinderGeometry(1.1,1.1,.35,20),glow,hbX+30+i*18,1.05,hbZ-35);target.rotation.x=Math.PI/2;}
  // Transporter Hub: three portal arches with generous 12-unit spacing.
- box(62,.5,36,concrete,hbX-6,.32,hbZ+43);
- for(let i=0;i<3;i++){const x=hbX-26+i*20;box(1,8,1,glow,x-4,4,hbZ+43);box(1,8,1,glow,x+4,4,hbZ+43);box(9,.7,1,glow,x,8,hbZ+43);add(new THREE.TorusGeometry(3.1,.16,10,32),glow,x,4,hbZ+42.2).rotation.y=Math.PI/2;}
+ box(80,.5,36,concrete,hbX-6,.32,hbZ+43);
+ const districtTravelPads=[];const hubDestinations=[['homebase','HOME BASE',-350,-350],['bosses_testing','BOSSES',350,-350],['city','EARTH CITY',350,350],['playerhome','PLAYER HOME',-350,350]];
+ for(let i=0;i<4;i++){const x=hbX-30+i*20;box(1,8,1,glow,x-4,4,hbZ+43);box(1,8,1,glow,x+4,4,hbZ+43);box(9,.7,1,glow,x,8,hbZ+43);add(new THREE.TorusGeometry(3.1,.16,10,32),glow,x,4,hbZ+42.2).rotation.y=Math.PI/2;add(new THREE.CylinderGeometry(3.4,3.7,.22,32),glow,x,.52,hbZ+43);districtTravelPads.push({destination:hubDestinations[i][0],label:hubDestinations[i][1],x,z:hbZ+43,targetX:hubDestinations[i][2],targetZ:hubDestinations[i][3]});}
  districtSign('HOME BASE DISTRICT',hbX,hbZ-88,0x7af5ff);
  // BOSSES DISTRICT — three large separated testing pads plus leader/minion inspection rows.
  const bdX=350,bdZ=-350;box(214,.18,214,mat(0x343c48),bdX,.02,bdZ);
@@ -100,5 +101,5 @@ export function buildMainlandWorld(THREE,root){
  // Clear route markers and street lamps make the connections readable at ground level.
  for(const [x,z] of [[hbX,hbZ],[bdX,bdZ],[ecX,ecZ],[phX,phZ]]){lampPost(x-104,z-104);lampPost(x+104,z-104);lampPost(x-104,z+104);lampPost(x+104,z+104);}
 
- root.userData={mainland:true,expandableRegions:['north-downtown','pine-forest','fort-bluunbi','harbor','subway-underground','airship-dock'],mapScale:'1100x1100 world units',districts:['Home Base','Bosses','Earth City','Player Home'],poiCount:5};
+ root.userData={mainland:true,expandableRegions:['north-downtown','pine-forest','fort-bluunbi','harbor','subway-underground','airship-dock'],mapScale:'1100x1100 world units',districts:['Home Base','Bosses','Earth City','Player Home'],districtTravelPads,poiCount:9};
 }
