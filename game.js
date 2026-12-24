@@ -38,7 +38,7 @@ function makePerson(){
   const g=new THREE.Group();
   const characterDetailSegments=isTouchDevice?14:20;
   const mat=(color,roughness=.85,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
-  const skin=mat(0x87543a),skinLight=mat(0xa66b4d),shirt=mat(0xd82020),pants=mat(0x20252b),shoe=mat(0x111316),cap=mat(0x101316),capText=mat(0xe6e5df),gold=mat(0xf2c21c,.55),glass=mat(0x111820,.35,.25),white=mat(0xd8e2e8,.25),hair=mat(0x171311),beard=mat(0x211814);
+  const skin=mat(0x87543a),skinLight=mat(0xa66b4d),shirt=mat(0xf4f4f0),pants=mat(0x20252b),shoe=mat(0x111316),cap=mat(0x101316),capText=mat(0xe6e5df),gold=mat(0xf2c21c,.55),glass=mat(0x111820,.35,.25),white=mat(0xd8e2e8,.25),hair=mat(0x171311),beard=mat(0x211814);
   function part(geo,material,x,y,z,rz=0){const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.rotation.z=rz;m.castShadow=true;m.receiveShadow=true;g.add(m);return m}
   // Hip pivots let the legs swing naturally while walking.
   const leftLeg=new THREE.Group();leftLeg.position.set(-.13,.79,0);g.add(leftLeg);
@@ -49,7 +49,7 @@ function makePerson(){
   const leftShoe=new THREE.Mesh(new THREE.BoxGeometry(.23,.16,.39),shoe);leftShoe.position.set(0,-.65,-.075);leftLeg.add(leftShoe);
   const rightShoe=new THREE.Mesh(new THREE.BoxGeometry(.23,.16,.39),shoe);rightShoe.position.set(0,-.65,-.075);rightLeg.add(rightShoe);
   [leftLegMesh,rightLegMesh,leftShoe,rightShoe].forEach(m=>{m.castShadow=true;m.receiveShadow=true});
-  // Bright blue graphic tee and shoulders
+  // Clean white graphic tee and matching shirt sleeves/shoulders
   part(new THREE.CapsuleGeometry(.34,.48,6,characterDetailSegments),shirt,0,1.13,0);
   part(new THREE.SphereGeometry(.19,characterDetailSegments,Math.max(10,Math.round(characterDetailSegments*.7))),shirt,-.39,1.42,0);
   part(new THREE.SphereGeometry(.19,characterDetailSegments,Math.max(10,Math.round(characterDetailSegments*.7))),shirt,.39,1.42,0);
@@ -1637,7 +1637,7 @@ function buildCombatWorld(id){
 function enterCombatWorld(id){
  if(combatWorldMode)return;if(playerHomeMode){savePlayerHomePlacements();playerHomePlacement=null;playerHomePlacedObjects=[];playerHomeShopTerminal=null;playerHomeTransporter=null;if(playerHomeRoot){scene.remove(playerHomeRoot);disposeObject3D(playerHomeRoot);playerHomeRoot=null;}playerHomeMode=false;}if(partnerFigure){scene.remove(partnerFigure);partnerFigure=null;partnerWelcomeActive=false;partnerHeart=null;partnerGreetingSprite=null}activeCombatWorld=id;combatWorldMode=true;combatWave=1;waveRemaining=5;waveSpawnCooldown=2;waveBreakUntil=0;if(id==='homebase_boss'){bossRoomCountdownUntil=performance.now()+60000;bossRoomBreached=false;if(bossRoomTimerEl){bossRoomTimerEl.style.display='block';bossRoomTimerEl.classList.remove('breach');bossRoomTimerEl.innerHTML='WALL BREACH IN <strong>01:00</strong>'}}else{bossRoomCountdownUntil=0;if(bossRoomTimerEl)bossRoomTimerEl.style.display='none'}cityWorldMode=false;outside=true;skyBaseMode=false;missionActive=true;seated=false;layingDown=false;restingFurniture=null;attackHeld=false;gameTime=0;health=maxHealth;ammo=maxAmmo;
  homeBaseObjects.forEach(o=>o.visible=false);if(houseDog)houseDog.visible=false;const walletHud=document.querySelector('.hudRight');if(walletHud&&phoneButton){phoneButton.querySelector('span:last-child').textContent='PHONE';phoneButton.setAttribute('aria-label','Open player phone');phoneButton.classList.add('combat-settings');walletHud.appendChild(phoneButton)}controls.classList.remove('sky-mode');controls.classList.add('outside-mode');gameRoot.classList.add('mission-hud');
- buildCombatWorld(id);runtimeSystems.worldStreaming.enter(id,combatWorldRoot);livingWorldActivities=createLivingWorldActivities({THREE,root:combatWorldRoot,worldId:id,player,onToast:toastMsg,playSfx,onReward:reward=>{coins+=reward.coins;ram+=reward.ram;scrap+=reward.scrap||0;gainPlayerXp(reward.xp);updateHud();awardAchievement('event:'+reward.label,reward.label);runtimeSystems.saveSystem.save(capturePlayerState(),true)},spawnEventEnemy:(big,tag)=>spawnEnemy(big,tag)});equippedCombatWeapon='assaultRifle';attackBtn.textContent='SHOOT';maxAmmo=combatWeaponStats.assaultRifle.ammo;ammo=maxAmmo;player.position.set(0,.12,id==='bosses_testing'?12:4.5);yaw=0;player.rotation.y=0;applyCombatWeaponPose();actionBtn.style.display='none';actionBtn.textContent='';getUpBtn.style.display='none';
+ buildCombatWorld(id);runtimeSystems.worldStreaming.enter(id,combatWorldRoot);livingWorldActivities=createLivingWorldActivities({THREE,root:combatWorldRoot,worldId:id,player,onToast:toastMsg,playSfx,onReward:reward=>{coins+=reward.coins;ram+=reward.ram;scrap+=reward.scrap||0;gainPlayerXp(reward.xp);updateHud();awardAchievement('event:'+reward.label,reward.label);runtimeSystems.saveSystem.save(capturePlayerState(),true)},spawnEventEnemy:(big,tag)=>spawnEnemy(big,tag)});equippedCombatWeapon='assaultRifle';attackBtn.textContent='SHOOT';maxAmmo=combatWeaponStats.assaultRifle.ammo;ammo=maxAmmo;player.position.set(0,.12,id==='bosses_testing'?8:4.5);yaw=0;player.rotation.y=0;applyCombatWeaponPose();actionBtn.style.display='none';actionBtn.textContent='';getUpBtn.style.display='none';
  const name=({cruise:'CRUISE SHIP · OPEN-SEA SIEGE',submarine:'SUBMARINE · DEEP OCEAN DESCENT',airship:'AIRSHIP · SKY RAID',subway:'SUBWAY · STATION SURVIVAL',mars:'MARS · RED DUNES',neptune:'NEPTUNE · FROZEN FRONTIER',homebase_boss:'BOSS 1 ROOM',bosses_testing:'BOSSES TESTING'})[id]||'ABANDONED WAREHOUSE';objective.textContent=name+' | Clear enemy waves, collect rewards and find the glowing return pad.';toastMsg('DEPLOYED TO '+name);playSfx('travel');
 }
 function returnFromCombatWorld(){
@@ -1744,7 +1744,7 @@ function startGame(){
     updateRoomActionPrompt();
     objective.textContent='BOSSES TESTING · Inspect 10 boss factions and 50 paused minions. No combat or enemy movement.';
     if(startButton)startButton.disabled=true;
-    toastMsg('SPAWNING IN BOSSES TESTING');enterCombatWorld('bosses_testing');
+    toastMsg('STARTING DIRECTLY IN BOSSES TESTING');enterCombatWorld('bosses_testing');player.position.set(0,.12,8);yaw=0;player.rotation.y=0;applyCombatWeaponPose();objective.textContent='BOSSES TESTING · Spawned in the testing room. Inspect the 10 factions, minions and stations, or test shooting.';
   }catch(error){
     console.error('BLUUNBI ROOM failed to start:',error);
     if(startButton){startButton.disabled=false;startButton.textContent='TRY AGAIN';}
