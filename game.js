@@ -7,10 +7,7 @@ import { buildMainlandWorld } from './mainland-world.js';
 import { buildBossTestingWorld, tickBossTestingPowers } from './bosses-testing.js?v=boss-power-export-20261223-3';
 
 const host=document.getElementById('scene'),stats=document.getElementById('stats'),objective=document.getElementById('objective');
-// Bind START immediately after the DOM references are ready. The function declaration is hoisted,
-// so this remains available even if a later scene setup step throws during module initialization.
-const startGameButton=document.getElementById('startGameButton');
-if(startGameButton)startGameButton.addEventListener('click',startGame,{capture:true});
+// The game now starts automatically after all scene and saved-state setup has completed.
 const controls=document.getElementById('controls'),gameRoot=document.getElementById('gameRoot');
 const cameraStickArea=document.getElementById('cameraStickArea'),cameraStick=document.getElementById('cameraStick');
 const actionBtn=document.getElementById('action'),getUpBtn=document.getElementById('getUp'),attackBtn=document.getElementById('attack'),stickArea=document.getElementById('stickArea'),stick=document.getElementById('stick'),toast=document.getElementById('toast');
@@ -1773,7 +1770,7 @@ function startGame(){
     started=true;
     gameRoot.classList.add('started');
     gameRoot.classList.remove('prestart','mission-hud');
-    document.getElementById('startScreen').classList.add('hidden');
+    document.getElementById('startScreen')?.remove();
     controls.classList.remove('hidden');
     getUpBtn.style.display='none';
     actionBtn.style.display='inline-block';
@@ -1784,14 +1781,12 @@ function startGame(){
   }catch(error){
     console.error('BLUUNBI ROOM failed to start:',error);
     if(startButton){startButton.disabled=false;startButton.textContent='TRY AGAIN';}
-    const title=document.querySelector('#startScreen .startTitle');
-    if(title)title.textContent='ROOM LOADING ERROR';
-    let detail=document.getElementById('roomErrorDetail');
+     let detail=document.getElementById('roomErrorDetail');
     if(!detail){
       detail=document.createElement('pre');
       detail.id='roomErrorDetail';
       detail.style.cssText='max-width:min(92vw,760px);max-height:28vh;overflow:auto;margin:12px 0 0;padding:12px 14px;border:1px solid #ff7777;background:#160b10;color:#ffdede;border-radius:8px;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.45 ui-monospace,monospace;z-index:60';
-      document.querySelector('#startScreen .start-center')?.appendChild(detail);
+      gameRoot.appendChild(detail);
     }
     detail.textContent='STARTUP DIAGNOSTIC\\n'+String(error?.stack||error?.message||error);
   }
@@ -2672,5 +2667,7 @@ if(restoredState){
   if(!legacyDeveloperSave&&restoredState.bikeBuild&&typeof restoredState.bikeBuild==='object')for(const key of Object.keys(bikeBuild))bikeBuild[key]=!!restoredState.bikeBuild[key];
   refreshHomeLevelUnlocks();
 }
-// START button is bound near the top of this module so later setup errors cannot skip registration.
-updateHud();requestAnimationFrame(animate);
+// Enter Home Base automatically as soon as the scene and saved state are ready.
+updateHud();
+startGame();
+requestAnimationFrame(animate);
