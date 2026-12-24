@@ -1533,6 +1533,33 @@ function buildOutside(){
 function buildCombatWorld(id){
  if(!recastNavPromise)recastNavPromise=initializeRecastNavigation().then(nav=>{recastNav=nav;if(nav?.ready){enemies.forEach(e=>{e.userData.navigation={provider:'Recast/Detour',navReady:true,routingEnabled:false,agentRadius:.35,agentHeight:2}});console.info('NPC navigation data attached; routing intentionally disabled for this testing phase')}}).catch(error=>console.warn('Recast setup deferred:',error));
  if(combatWorldRoot)scene.remove(combatWorldRoot);combatWorldRoot=new THREE.Group();scene.add(combatWorldRoot);const r=combatWorldRoot;
+ if(id==='white_room'){
+  // Large, bright white room used as Bluunbi Room's new opening spawn.
+  scene.background=new THREE.Color(0xfafcff);scene.fog=new THREE.Fog(0xfafcff,95,180);
+  const whiteWall=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.42,metalness:.025});
+  const whiteFloor=new THREE.MeshStandardMaterial({color:0xf0f3f6,roughness:.28,metalness:.08});
+  const softTrim=new THREE.MeshStandardMaterial({color:0xdce5ec,roughness:.32,metalness:.18});
+  const glow=new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xeaf8ff,emissiveIntensity:1.35,roughness:.2});
+  const roomBox=(w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;r.add(o);return o};
+  // 60 x 60 x 16 world-unit room: open, clean, white from every angle.
+  roomBox(60,.65,60,whiteFloor,0,-.34,0);
+  roomBox(60,16,.6,whiteWall,0,7.65,-30);
+  roomBox(60,16,.6,whiteWall,0,7.65,30);
+  roomBox(.6,16,60,whiteWall,-30,7.65,0);
+  roomBox(.6,16,60,whiteWall,30,7.65,0);
+  roomBox(60,.5,60,whiteWall,0,16,0);
+  // Soft perimeter bands and broad ceiling light panels make the room feel huge but evenly lit.
+  for(const z of [-29.55,29.55])roomBox(59,.18,.12,softTrim,0,1.2,z);
+  for(const x of [-29.55,29.55])roomBox(.12,.18,59,softTrim,x,1.2,0);
+  for(const z of [-18,0,18]){
+   roomBox(12,.12,2.1,softTrim,0,15.68,z);
+   roomBox(11.5,.07,1.65,glow,0,15.58,z);
+   const panelLight=new THREE.PointLight(0xffffff,2.8,38,1.45);panelLight.position.set(0,14.9,z);r.add(panelLight);
+  }
+  const cornerFill=new THREE.PointLight(0xf1f8ff,1.8,58,1.5);cornerFill.position.set(-20,9,18);r.add(cornerFill);
+  const oppositeFill=new THREE.PointLight(0xffffff,1.8,58,1.5);oppositeFill.position.set(20,9,-18);r.add(oppositeFill);
+  combatReturnPoint.set(0,0,4.5);return;
+ }
  if(id==='mainland'){scene.background=new THREE.Color(0x8bbde0);scene.fog=new THREE.Fog(0x8bbde0,170,850);buildMainlandWorld(THREE,r);combatReturnPoint.set(0,0,25);return;}
  if(id==='bosses_testing'){scene.background=new THREE.Color(0x101b2b);scene.fog=new THREE.Fog(0x101b2b,125,245);buildBossTestingWorld(THREE,r,scene,enemies);combatReturnPoint.set(35,0,-3.5);return;}
  if(id==='homebase_boss'){
@@ -1656,7 +1683,7 @@ function enterCombatWorld(id){
   const sign=new THREE.Mesh(new THREE.PlaneGeometry(8,1.7),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(signCanvas),transparent:true,side:THREE.DoubleSide}));sign.name='CONNECTED_BOSS_TESTING_DIRECTION_SIGN';sign.position.set(8,3.5,0);sign.rotation.y=Math.PI/2;combatWorldRoot.add(sign);
  }
  runtimeSystems.worldStreaming.enter(id,combatWorldRoot);livingWorldActivities=createLivingWorldActivities({THREE,root:combatWorldRoot,worldId:id,player,onToast:toastMsg,playSfx,onReward:reward=>{coins+=reward.coins;ram+=reward.ram;scrap+=reward.scrap||0;gainPlayerXp(reward.xp);updateHud();awardAchievement('event:'+reward.label,reward.label);runtimeSystems.saveSystem.save(capturePlayerState(),true)},spawnEventEnemy:(big,tag)=>spawnEnemy(big,tag)});equippedCombatWeapon='assaultRifle';attackBtn.textContent='SHOOT';maxAmmo=combatWeaponStats.assaultRifle.ammo;ammo=maxAmmo;player.position.set(id==='bosses_testing'?35:0,.12,id==='bosses_testing'?6:4.5);yaw=0;player.rotation.y=0;applyCombatWeaponPose();actionBtn.style.display='none';actionBtn.textContent='';getUpBtn.style.display='none';
- const name=({mainland:'BLUUNBI FOUR-DISTRICT MAINLAND',cruise:'CRUISE SHIP · OPEN-SEA SIEGE',submarine:'SUBMARINE · DEEP OCEAN DESCENT',airship:'AIRSHIP · SKY RAID',subway:'SUBWAY · STATION SURVIVAL',mars:'MARS · RED DUNES',neptune:'NEPTUNE · FROZEN FRONTIER',homebase_boss:'BOSS 1 ROOM',bosses_testing:'BOSSES TESTING'})[id]||'ABANDONED WAREHOUSE';objective.textContent=name+' | Clear enemy waves, collect rewards and find the glowing return pad.';toastMsg('DEPLOYED TO '+name);playSfx('travel');
+ const name=({mainland:'BLUUNBI FOUR-DISTRICT MAINLAND',cruise:'CRUISE SHIP · OPEN-SEA SIEGE',submarine:'SUBMARINE · DEEP OCEAN DESCENT',airship:'AIRSHIP · SKY RAID',subway:'SUBWAY · STATION SURVIVAL',mars:'MARS · RED DUNES',neptune:'NEPTUNE · FROZEN FRONTIER',homebase_boss:'BOSS 1 ROOM',bosses_testing:'BOSSES TESTING',white_room:'WHITE ROOM · GAME OPENER'})[id]||'ABANDONED WAREHOUSE';objective.textContent=name+' | Clear enemy waves, collect rewards and find the glowing return pad.';toastMsg('DEPLOYED TO '+name);playSfx('travel');
 }
 function returnFromCombatWorld(){
  if(!combatWorldMode)return;bossRoomCountdownUntil=0;if(bossRoomTimerEl){bossRoomTimerEl.style.display='none';bossRoomTimerEl.classList.remove('breach')}if(combatWorldRoot){if(livingWorldActivities){livingWorldActivities.dispose();livingWorldActivities=null;}scene.remove(combatWorldRoot);if(activeCombatWorld==='homebase_boss'){const protectedMaterials=new Set(sharedSceneMaterials),protectedGeometries=new Set();homeBaseObjects.forEach(source=>source.traverse(object=>{if(object.geometry)protectedGeometries.add(object.geometry);if(object.material)for(const material of (Array.isArray(object.material)?object.material:[object.material]))protectedMaterials.add(material)}));disposeObject3D(combatWorldRoot,protectedMaterials,protectedGeometries)}else disposeObject3D(combatWorldRoot,new Set())}combatWorldRoot=null;runtimeSystems.worldStreaming.leave(activeCombatWorld);combatWorldMode=false;activeCombatWorld='';missionActive=false;outside=false;skyBaseMode=false;attackHeld=false;
@@ -1763,7 +1790,7 @@ function startGame(){
     updateRoomActionPrompt();
     objective.textContent='BOSSES TESTING · Inspect 10 boss factions and 50 paused minions. No combat or enemy movement.';
     if(startButton)startButton.disabled=true;
-    toastMsg('STARTING DIRECTLY IN BOSSES TESTING');enterCombatWorld('bosses_testing');player.position.set(140,.12,6);yaw=0;player.rotation.y=0;player.userData.shirtMaterial.color.setHex(0xf4f4f0);equippedOutfit='BLUUNBI WHITE TEE';applyCombatWeaponPose();objective.textContent='CONNECTED HOME BASE + BOSSES TESTING · Spawn inside home base, walk through the west opening and follow the glowing walkway into the arena. Return pad is inside home base.';
+    toastMsg('SPAWNING IN THE BIG WHITE ROOM');enterCombatWorld('white_room');player.position.set(0,.12,4.5);yaw=0;player.rotation.y=0;player.userData.shirtMaterial.color.setHex(0xf4f4f0);equippedOutfit='BLUUNBI WHITE TEE';applyCombatWeaponPose();objective.textContent='WHITE ROOM · Your new game opener. A huge clean white space to begin in.';
   }catch(error){
     console.error('BLUUNBI ROOM failed to start:',error);
     if(startButton){startButton.disabled=false;startButton.textContent='TRY AGAIN';}
