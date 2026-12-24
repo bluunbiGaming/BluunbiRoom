@@ -80,3 +80,11 @@ Use this process for every future game edit and recovery restore. This workflow 
 - Walk close and tap the USE button to open the existing station menu. The room's 10 boss factions and 50 minions remain frozen for inspection.
 - Existing UI functionality is reused: weapon/gear/companion/home station upgrades, supply crafting, drone blueprint preview, shop purchases, and player/home progression. Drone assembly/deployment and some weapon blueprint unlocks remain previews/unfinished in the existing game; this layout does not falsely mark them complete.
 - Always make a unique pre-change recovery snapshot, preserve all features, verify files and commit, and wait for Actions deployment to complete before reporting live status.
+
+
+## Black Knight Boss faction (2026-12-23)
+- Pre-change snapshot: `black-knight-boss-minions-before-2026-12-23/` preserves `bosses-testing.js`, `game.js`, `index.html`, and a recovery manifest.
+- Bosses Testing faction added: Black Knight, type `knight`, with 5 frozen inspection minions: Black Guard Squires, Darksteel Shieldmen, Raven Knights, Obsidian Lancers, Dreadblade Footmen.
+- Knight look includes dark full plate, closed crowned helmet, glowing red visor/runes, shield and long sword; leader remains scaled with the existing boss-size system.
+- The room remains an inspection/test lineup: characters are frozen dummy displays, not combat AI.
+- Preserve game systems, create a full pre-change recovery snapshot before edits, verify source and commit, and check Actions before reporting deployment.
