@@ -1937,6 +1937,15 @@ function returnToHomeBase(){
   objective.textContent='HOME BASE  ·  Walk through the open entrance to visit your sky base.';
   toastMsg('WELCOME HOME');
 }
+function createBloodWound(enemy,impactPoint,color){
+ // Compute a local impact normal from the projectile's contact point to the torso/head.
+ const center=new THREE.Vector3(enemy.position.x,enemy.position.y+1.08,enemy.position.z);
+ const normal=impactPoint.clone().sub(center);if(normal.lengthSq()<.0001)normal.set(0,0,1);normal.normalize();
+ const localPoint=enemy.worldToLocal(impactPoint.clone());
+ const localNormal=normal.clone();enemy.worldToLocal(center.clone().add(normal)).sub(enemy.worldToLocal(center.clone())).normalize();
+ const mark=new THREE.Mesh(new THREE.SphereGeometry(.052,7,5),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.98,depthWrite:false}));
+ mark.position.copy(localPoint).addScaledVector(localNormal,.045);mark.scale.set(1,.82,.45);mark.name='PersistentColorBloodWound';enemy.add(mark);
+}
 function updateEnemies(dt){
  if(!missionActive||deathScreenOpen)return;if(activeCombatWorld==='homebase_boss'&&!bossRoomBreached)return;if(activeCombatWorld==='bosses_testing'){if(objective)setTextIfChanged(objective,'BOSSES TESTING · 10 FACTIONS / 10 LEADERS / 50 MINIONS · ALL PAUSED FOR INSPECTION');return;}
  // Structured waves: enemies arrive in groups, followed by a short preparation break.
@@ -1948,7 +1957,21 @@ function updateEnemies(dt){
   if(gameTime>=waveBreakUntil){combatWave++;waveRemaining=5+Math.min(15,combatWave*2);waveBreakUntil=0;waveSpawnCooldown=gameTime+1.5;health=Math.min(maxHealth,health+12);energy=Math.min(100,energy+18);updateHud();toastMsg('WAVE '+combatWave+' INCOMING · +12 HEALTH');}
  }
  for(let i=enemies.length-1;i>=0;i--){const e=enemies[i],dx=player.position.x-e.position.x,dz=player.position.z-e.position.z,dist=Math.hypot(dx,dz);
-  if(dist>1.45){e.position.x+=dx/dist*e.userData.speed*dt;e.position.z+=dz/dist*e.userData.speed*dt}
+  if(dist>1.45){
+  let steerX=dx/dist,steerZ=dz/dist;
+  if(recastNavigation&&recastNavigation.ready){
+   const navNow=gameTime;
+   if(!e.userData.navPath||navNow>=(e.userData.navPathRefresh||0)){
+    e.userData.navPath=recastNavigation.findPath(e.position,player.position)||[];
+    e.userData.navPathIndex=0;e.userData.navPathRefresh=navNow+.65;
+   }
+   const path=e.userData.navPath||[];
+   while(e.userData.navPathIndex<path.length-1&&e.position.distanceTo(path[e.userData.navPathIndex])<.55)e.userData.navPathIndex++;
+   const waypoint=path[e.userData.navPathIndex];
+   if(waypoint){const wx=waypoint.x-e.position.x,wz=waypoint.z-e.position.z,wl=Math.hypot(wx,wz);if(wl>.08){steerX=wx/wl;steerZ=wz/wl}}
+  }
+  e.position.x+=steerX*e.userData.speed*dt;e.position.z+=steerZ*e.userData.speed*dt;
+ }
   else{const previousHealth=Math.ceil(health);health-=dt*(e.userData.big?9:5)*Math.max(.55,1-(stationLevels.gear||0)*.055);if(Math.ceil(health)!==previousHealth)updateHud();if(health<=0){health=0;updateHud();showDeathScreen();break;}}
   e.lookAt(player.position.x,0,player.position.z);
   if(e.position.z>player.position.z+13){scene.remove(e);disposeObject3D(e);enemies.splice(i,1)}
@@ -1956,7 +1979,7 @@ function updateEnemies(dt){
  if(combatWorldMode&&objective&&!waveBreakUntil){setTextIfChanged(objective,(activeCombatWorld.toUpperCase())+' · WAVE '+combatWave+' · '+(waveRemaining+enemies.length)+' ENEMIES REMAINING · Defend the arena and survive.')}
  else if(combatWorldMode&&waveBreakUntil){setTextIfChanged(objective,'WAVE '+combatWave+' CLEARED · NEXT WAVE IN '+Math.max(0,Math.ceil(waveBreakUntil-gameTime))+'s · Recover and prepare.')}
 }
-function updateShots(dt){for(let i=projectiles.length-1;i>=0;i--){const p=projectiles[i];p.mesh.position.addScaledVector(p.velocity,dt);p.life-=dt;if(p.trail){p.trail.forEach((f,i)=>{f.position.copy(p.mesh.position);f.position.x+=(Math.random()-.5)*.12;f.position.y+=(Math.random()-.5)*.12;f.position.z+=(Math.random()-.5)*.12;f.scale.setScalar(.65+Math.random()*.75)})}let hit=false;for(let j=enemies.length-1;j>=0;j--){const e=enemies[j],dx=p.mesh.position.x-e.position.x,dy=p.mesh.position.y-(e.position.y+1),dz=p.mesh.position.z-e.position.z;if(dx*dx+dy*dy+dz*dz<.7225){e.userData.hp-=(p.damage||combatWeaponStats[equippedCombatWeapon].damage)+(stationLevels.weapon||0)*.18;hit=true;const blood=burstParticles(scene,p.mesh.position.clone(),e.userData.bloodColor||0xb91d28,e.userData.testDummy?26:14);hitParticleGroups.push(blood);if(e.userData.hp<=0){scene.remove(e);disposeObject3D(e);enemies.splice(j,1);if(e.userData.testDummy){setTimeout(()=>{if(!scene||!npcTestButton.isConnected)return;const n=new THREE.Group(),mat=new THREE.MeshStandardMaterial({color:e.userData.bloodColor||0x8d4639});const body=new THREE.Mesh(new THREE.CapsuleGeometry(.32,.75,5,10),mat);body.position.y=1.05;n.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.22,12,9),mat);head.position.y=1.72;n.add(head);n.position.set((Math.random()-.5)*7,0,-13);n.userData={hp:3,big:false,world:activeCombatWorld,testDummy:true,bloodColor:e.userData.bloodColor};scene.add(n);enemies.push(n);toastMsg('TEST TARGET RESPAWNED')},2400)}kills++;coins+=10;ram+=5;scrap+=e.userData.big?3:1;if(livingWorldActivities)livingWorldActivities.enemyDefeated(e);awardAchievement('first-kill','FIRST BLOOD');gainPlayerXp(25);updateHud();toastMsg('+'+(e.userData.big?3:1)+' SCRAP · +5 RAM · +$10 · +25 XP')}break}}if(hit||p.life<=0){scene.remove(p.mesh);disposeObject3D(p.mesh,new Set());if(p.trail)p.trail.forEach(f=>{scene.remove(f);disposeObject3D(f,new Set())});projectiles.splice(i,1)}}}
+function updateShots(dt){for(let i=projectiles.length-1;i>=0;i--){const p=projectiles[i];p.mesh.position.addScaledVector(p.velocity,dt);p.life-=dt;if(p.trail){p.trail.forEach((f,i)=>{f.position.copy(p.mesh.position);f.position.x+=(Math.random()-.5)*.12;f.position.y+=(Math.random()-.5)*.12;f.position.z+=(Math.random()-.5)*.12;f.scale.setScalar(.65+Math.random()*.75)})}let hit=false;for(let j=enemies.length-1;j>=0;j--){const e=enemies[j],dx=p.mesh.position.x-e.position.x,dy=p.mesh.position.y-(e.position.y+1),dz=p.mesh.position.z-e.position.z;if(dx*dx+dy*dy+dz*dz<.7225){e.userData.hp-=(p.damage||combatWeaponStats[equippedCombatWeapon].damage)+(stationLevels.weapon||0)*.18;hit=true;const woundColor=e.userData.bloodColor||0xb91d28;createBloodWound(e,p.mesh.position.clone(),woundColor);const blood=burstParticles(scene,p.mesh.position.clone(),woundColor,e.userData.testDummy?26:14);hitParticleGroups.push(blood);if(e.userData.hp<=0){scene.remove(e);disposeObject3D(e);enemies.splice(j,1);if(e.userData.testDummy){setTimeout(()=>{if(!scene||!npcTestButton.isConnected)return;const n=new THREE.Group(),mat=new THREE.MeshStandardMaterial({color:e.userData.bloodColor||0x8d4639});const body=new THREE.Mesh(new THREE.CapsuleGeometry(.32,.75,5,10),mat);body.position.y=1.05;n.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.22,12,9),mat);head.position.y=1.72;n.add(head);n.position.set((Math.random()-.5)*7,0,-13);n.userData={hp:3,big:false,world:activeCombatWorld,testDummy:true,bloodColor:e.userData.bloodColor};scene.add(n);enemies.push(n);toastMsg('TEST TARGET RESPAWNED')},2400)}kills++;coins+=10;ram+=5;scrap+=e.userData.big?3:1;if(livingWorldActivities)livingWorldActivities.enemyDefeated(e);awardAchievement('first-kill','FIRST BLOOD');gainPlayerXp(25);updateHud();toastMsg('+'+(e.userData.big?3:1)+' SCRAP · +5 RAM · +$10 · +25 XP')}break}}if(hit||p.life<=0){scene.remove(p.mesh);disposeObject3D(p.mesh,new Set());if(p.trail)p.trail.forEach(f=>{scene.remove(f);disposeObject3D(f,new Set())});projectiles.splice(i,1)}}}
 
 /* Interactive desktop interface for the three in-world monitors. */
 const desktop=document.createElement('div');
