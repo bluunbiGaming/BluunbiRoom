@@ -1,7 +1,7 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { createRuntimeSystems } from './runtime-systems.js';
 import { createLivingWorldActivities } from './living-worlds.js';
-import { buildMainlandWorld } from './mainland-world.js';
+import { buildMainlandWorld } from './mainland-world.js?v=four-district-world-20261224';
 import { addEnemyBulletWound, burstParticles, tickParticleEffects, initializeRecastNavigation } from './terrain-effects-navigation.js';
 import { buildBossTestingWorld, tickBossTestingPowers } from './bosses-testing.js?v=boss-power-export-20261223-3';
 
