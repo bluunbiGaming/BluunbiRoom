@@ -3,10 +3,10 @@ export function buildBossTestingWorld(THREE, root, scene, enemies) {
   scene.fog = new THREE.Fog(0x101b2b, 125, 245);
   const floorMat = new THREE.MeshStandardMaterial({ color: 0x263747, roughness: .82 });
   const gridMat = new THREE.MeshStandardMaterial({ color: 0x49c8e8, emissive: 0x126a80, emissiveIntensity: .45, metalness: .45, roughness: .35 });
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(170, 78), floorMat);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(230, 120), floorMat);
   floor.rotation.x = -Math.PI / 2; floor.position.set(0, -.02, -15); floor.receiveShadow = true; root.add(floor);
-  for (let x = -80; x <= 80; x += 4) { const line = new THREE.Mesh(new THREE.BoxGeometry(.025, .015, 78), gridMat); line.position.set(x, .01, -15); root.add(line); }
-  for (let z = -52; z <= 22; z += 4) { const line = new THREE.Mesh(new THREE.BoxGeometry(170, .015, .025), gridMat); line.position.set(0, .01, z); root.add(line); }
+  for (let x = -110; x <= 110; x += 4) { const line = new THREE.Mesh(new THREE.BoxGeometry(.025, .015, 120), gridMat); line.position.set(x, .01, -15); root.add(line); }
+  for (let z = -75; z <= 45; z += 4) { const line = new THREE.Mesh(new THREE.BoxGeometry(230, .015, .025), gridMat); line.position.set(0, .01, z); root.add(line); }
   const factions = [
     { boss: 'Blood Crew Boss', color: 0x8d1730, minions: ['Red Caps','Street Runners','Block Guards','Heavy Crew','Lookouts'] },
     { boss: 'Crip Crew Boss', color: 0x164fbd, minions: ['Blue Caps','Corner Runners','Block Guards','Heavy Crew','Lookouts'] },
