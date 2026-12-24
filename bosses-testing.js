@@ -28,7 +28,7 @@ export function buildBossTestingWorld(THREE, root, scene, enemies) {
     mesh.position.set(x, 3.4, -4); root.add(mesh);
   }
   function character(x, z, color, faction, minion, index, minionName = '') {
-    const g = new THREE.Group(); g.position.set(x, 0, z);
+    const g = new THREE.Group(); g.position.set(x, 0, z); if (!minion) g.scale.setScalar(10);
     g.userData = { hp: 999999, big: !minion, world: 'bosses_testing', testingFrozen: true, faction, minionType: minion ? minionName : null, leader: !minion };
     const armor = new THREE.MeshStandardMaterial({ color, roughness: .82, metalness: faction === 'Business Tycoon' ? .22 : .05 });
     const skinColor = faction === 'Angry Witch' ? 0xcab5d9 : faction === 'Huge Dragon' ? 0x8d4b2d : faction === 'Giant Alien' ? 0x8bd0c2 : 0xb58b70;
