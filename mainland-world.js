@@ -65,7 +65,7 @@ export function buildMainlandWorld(THREE,root){
  for(let i=0;i<3;i++){const target=add(new THREE.CylinderGeometry(1.1,1.1,.35,20),glow,hbX+30+i*18,1.05,hbZ-35);target.rotation.x=Math.PI/2;}
  // Transporter Hub: three portal arches with generous 12-unit spacing.
  box(80,.5,36,concrete,hbX-6,.32,hbZ+43);
- const districtTravelPads=[];const hubDestinations=[['homebase','HOME BASE',-350,-350],['bosses_testing','BOSSES',350,-350],['city','EARTH CITY',350,350],['playerhome','PLAYER HOME',-350,350]];
+ const districtTravelPads=[];const hubDestinations=[['homebase','HOME BASE',-350,-350],['bosses_testing','BOSSES',350,-350],['city','EARTH CITY',383,317],['playerhome','PLAYER HOME',-350,378]];
  for(let i=0;i<4;i++){const x=hbX-30+i*20;box(1,8,1,glow,x-4,4,hbZ+43);box(1,8,1,glow,x+4,4,hbZ+43);box(9,.7,1,glow,x,8,hbZ+43);add(new THREE.TorusGeometry(3.1,.16,10,32),glow,x,4,hbZ+42.2).rotation.y=Math.PI/2;add(new THREE.CylinderGeometry(3.4,3.7,.22,32),glow,x,.52,hbZ+43);districtTravelPads.push({destination:hubDestinations[i][0],label:hubDestinations[i][1],x,z:hbZ+43,targetX:hubDestinations[i][2],targetZ:hubDestinations[i][3]});}
  districtSign('HOME BASE DISTRICT',hbX,hbZ-88,0x7af5ff);
  // BOSSES DISTRICT — three large separated testing pads plus leader/minion inspection rows.
