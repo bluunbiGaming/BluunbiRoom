@@ -3,7 +3,7 @@ import { createRuntimeSystems } from './runtime-systems.js';
 import { createLivingWorldActivities } from './living-worlds.js';
 import { buildMainlandWorld } from './mainland-world.js?v=four-district-world-final-20261224';
 import { addEnemyBulletWound, burstParticles, tickParticleEffects, initializeRecastNavigation } from './terrain-effects-navigation.js';
-import { buildBossTestingWorld, tickBossTestingPowers } from './bosses-testing.js?v=boss-power-export-20261223-3';
+import { buildBossTestingWorld, tickBossTestingPowers } from './bosses-testing.js?v=main-homeland-zone-root-parent-20261224';
 
 const host=document.getElementById('scene'),stats=document.getElementById('stats'),objective=document.getElementById('objective');
 const controls=document.getElementById('controls'),gameRoot=document.getElementById('gameRoot');
