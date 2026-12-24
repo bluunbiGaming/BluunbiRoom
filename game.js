@@ -151,7 +151,7 @@ const combatWeaponStats={assaultRifle:{label:'AK',ammo:30,rate:125,damage:3.2},p
 function applyCombatWeaponPose(){
  const rig=player.userData;if(!rig?.combatGuns)return;
  for(const [name,gun] of Object.entries(rig.combatGuns)){
-  gun.visible=!!combatWorldMode&&name===equippedCombatWeapon;
+  gun.visible=!!combatWorldMode;
   if(name===equippedCombatWeapon){gun.position.set(0,1.12,-.72);gun.rotation.set(0,0,0)}
   else if(name==='pistol'){gun.position.set(.24,1.02,.31);gun.rotation.set(Math.PI/2,Math.PI,.52)}
   else if(name==='assaultRifle'){gun.position.set(-.22,1.02,.27);gun.rotation.set(Math.PI/2,Math.PI,.38)}
