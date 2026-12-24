@@ -1807,8 +1807,8 @@ function movePerson(obj,dt){
       if(!bossRoomBreached&&player.position.z<-17.35)player.position.z=previousZ;
       else if(bossRoomBreached&&player.position.z<-17.35&&Math.abs(player.position.x)>5.15)player.position.z=previousZ;
     }else{
-      player.position.x=THREE.MathUtils.clamp(player.position.x,-21.7,21.7);
-      player.position.z=THREE.MathUtils.clamp(player.position.z,-119.5,12.5);
+      player.position.x=THREE.MathUtils.clamp(player.position.x,activeCombatWorld==='bosses_testing'?-105:-21.7,activeCombatWorld==='bosses_testing'?105:21.7);
+      player.position.z=THREE.MathUtils.clamp(player.position.z,activeCombatWorld==='bosses_testing'?-72:-119.5,activeCombatWorld==='bosses_testing'?40:12.5);
     }
   }else if(!outside&&!seated){
     player.position.x=THREE.MathUtils.clamp(player.position.x,-15.2,15.2);
@@ -1824,7 +1824,7 @@ function movePerson(obj,dt){
   player.rotation.y+=angleDiff*Math.min(1,dt*24);
   // Keep the seat and its base directly aligned with the seated character's turn.
   
-  if(skyBaseMode){player.position.x=THREE.MathUtils.clamp(player.position.x,-10.5,10.5);player.position.z=THREE.MathUtils.clamp(player.position.z,-27.4,-7.8)}else if(playerHomeMode){player.position.x=THREE.MathUtils.clamp(player.position.x,-34,34);player.position.z=THREE.MathUtils.clamp(player.position.z,-34,34)}else if(!outside){player.position.x=THREE.MathUtils.clamp(player.position.x,-15.25,29.15);player.position.z=THREE.MathUtils.clamp(player.position.z,-17.25,17.25)}else{player.position.z=Math.min(5,player.position.z+0);if(player.position.z<-65)player.position.z=-65}
+  if(skyBaseMode){player.position.x=THREE.MathUtils.clamp(player.position.x,-10.5,10.5);player.position.z=THREE.MathUtils.clamp(player.position.z,-27.4,-7.8)}else if(playerHomeMode){player.position.x=THREE.MathUtils.clamp(player.position.x,-34,34);player.position.z=THREE.MathUtils.clamp(player.position.z,-34,34)}else if(!outside&&activeCombatWorld!=='bosses_testing'){player.position.x=THREE.MathUtils.clamp(player.position.x,-15.25,29.15);player.position.z=THREE.MathUtils.clamp(player.position.z,-17.25,17.25)}else{player.position.z=Math.min(5,player.position.z+0);if(player.position.z<-65)player.position.z=-65}
   const rig=player.userData;
   if(seated){
     setSeatedPose();
