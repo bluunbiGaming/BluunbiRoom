@@ -128,12 +128,7 @@ function makePerson(){
   const pistol=makeCombatGun('glock19',.9),assaultRifle=combatWeapon,machineGun=makeCombatGun('mac10',1);
   g.userData={mascot:true,leftLeg,rightLeg,leftArm,rightArm,walkPhase:0,combatWeapon,combatGuns:{pistol,assaultRifle,machineGun},shirtMaterial:shirt,pantsMaterial:pants,shoeMaterial:shoe};
   for(const gun of [pistol,assaultRifle,machineGun]){gun.visible=false;g.add(gun)}
-  // Visual-only tactical armor upgrade: chest plate, shoulder pads, forearm guards and back pack.
-  const armorMat=new THREE.MeshStandardMaterial({color:0x111923,metalness:.72,roughness:.28}),armorBlue=new THREE.MeshStandardMaterial({color:0x167bff,emissive:0x064bba,emissiveIntensity:1.15,metalness:.55,roughness:.24});
-  const chestPlate=new THREE.Mesh(new THREE.BoxGeometry(.48,.42,.16),armorMat);chestPlate.position.set(0,1.22,-.29);chestPlate.castShadow=true;g.add(chestPlate);
-  const chestStripe=new THREE.Mesh(new THREE.BoxGeometry(.34,.045,.18),armorBlue);chestStripe.position.set(0,1.27,-.38);g.add(chestStripe);
-  for(const side of [-1,1]){const pad=new THREE.Mesh(new THREE.BoxGeometry(.28,.18,.28),armorMat);pad.position.set(side*.39,1.47,0);pad.rotation.z=side*.12;pad.castShadow=true;g.add(pad);const guard=new THREE.Mesh(new THREE.BoxGeometry(.16,.22,.17),armorMat);guard.position.set(side*.48,.91,-.015);g.add(guard);}
-  const pack=new THREE.Mesh(new THREE.BoxGeometry(.36,.48,.2),armorMat);pack.position.set(0,1.18,.24);pack.castShadow=true;g.add(pack);
+  // Keep the original character clothing and body unobstructed; retain the back-slung rifle below.
   const backRifle=new THREE.Group();backRifle.position.set(.22,1.25,.34);backRifle.rotation.z=-.38;backRifle.rotation.x=-.16;g.add(backRifle);
   const rifleBody=new THREE.Mesh(new THREE.BoxGeometry(.13,.72,.13),armorMat);rifleBody.rotation.x=.12;backRifle.add(rifleBody);
   const rifleBarrel=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.42,8),armorBlue);rifleBarrel.position.set(0,.52,0);backRifle.add(rifleBarrel);
