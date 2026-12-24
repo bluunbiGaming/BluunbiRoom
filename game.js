@@ -1895,7 +1895,7 @@ function returnToHomeBase(){
   skyBaseMode=false;outside=false;missionActive=false;jumpingToMission=false;
   controls.classList.remove('sky-mode','outside-mode');
   gameRoot.classList.remove('mission-hud');
-  player.position.set(0,0,-16.15);yaw=0;
+  player.position.set(0,.12,10);yaw=0;
   actionBtn.style.display='inline-block';actionBtn.textContent='LEAVE HOUSE';
   updateHud();updateRoomActionPrompt();
   objective.textContent='HOME BASE  ·  Walk through the open entrance to visit your sky base.';
