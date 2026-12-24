@@ -52,6 +52,46 @@ export function buildBossTestingWorld(THREE, root, scene, enemies) {
     scene.add(g);enemies.push(g);powerObjects.push(g);
   }
   factions.forEach((f,i)=>{const x=-54+i*12;sign(f.boss,x,f.color);character(x,-20,f.color,f.boss,f.type,false,i);f.minions.forEach((m,j)=>character(x-4+j*2,-7-(j%2)*2,f.color,f.boss,f.type,true,j,m))});
+  // SquadWatch machine lineup: the physical stations are now grouped beside the
+  // bosses/minions for inspection. Each station opens the existing real game UI.
+  const machineStations=[
+    {id:'weapon',name:'WEAPON FORGE',kind:'weapon',desc:'Weapon blueprints and damage upgrades',color:0x57d9f5},
+    {id:'gear',name:'GEAR ARMOR',kind:'gear',desc:'Armor protection and survivability upgrades',color:0x80e2ad},
+    {id:'craft',name:'FABRICATOR',kind:'craft',desc:'Craft field supplies and equipment',color:0xc49cff},
+    {id:'home',name:'HOME FABRICATOR',kind:'home',desc:'Unlock home furniture, décor and build items',color:0xffc36b},
+    {id:'pet',name:'COMPANION POD',kind:'pet',desc:'Pet catalogue and companion training upgrades',color:0xe88cff},
+    {id:'droneBuilder',name:'DRONE BUILDER',kind:'droneBuilder',desc:'Drone design and fabrication bay',color:0x73e8ff},
+    {id:'shop',name:'SHOP TERMINAL',kind:'shop',desc:'Buy gear, furniture, pets and home items',color:0xff9b59},
+    {id:'homeHub',name:'HOME CUSTOMIZER',kind:'homeHub',desc:'Player development, home level and personal setup',color:0xff5fbd}
+  ];
+  const machineX=machineStations.map((_,i)=>-49+i*14);
+  machineStations.forEach((station,i)=>{
+    const x=machineX[i],z=-39,c=station.color;
+    const frame=new THREE.MeshStandardMaterial({color:0x172632,metalness:.82,roughness:.25});
+    const trim=new THREE.MeshStandardMaterial({color:0xc6a45f,metalness:.86,roughness:.2});
+    const glow=new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:1.25,metalness:.32,roughness:.22});
+    const glass=new THREE.MeshPhysicalMaterial({color:c,transparent:true,opacity:.2,roughness:.08,metalness:.15,clearcoat:1});
+    const rig=new THREE.Group();rig.name='BOSSES_TESTING_MACHINE_'+station.id;rig.position.set(x,0,z);rig.userData={bossTestingMachine:true,stationKind:station.kind,stationId:station.id,stationName:station.name,stationDescription:station.desc,interactionRadius:4.2};root.add(rig);
+    const part=(geo,mat,px,py,pz)=>{const m=new THREE.Mesh(geo,mat);m.position.set(px,py,pz);m.castShadow=true;m.receiveShadow=true;rig.add(m);return m};
+    part(new THREE.BoxGeometry(5.5,.24,3.8),trim,0,.14,0);
+    part(new THREE.BoxGeometry(4.9,3.35,2.7),frame,0,1.9,-.15);
+    for(const side of [-1,1])part(new THREE.BoxGeometry(.18,3.1,.22),glow,side*2.28,1.88,1.25);
+    part(new THREE.BoxGeometry(4.25,.18,.24),trim,0,3.62,1.18);
+    part(new THREE.BoxGeometry(3.85,1.08,.12),glass,0,2.45,1.23);
+    part(new THREE.BoxGeometry(3.25,.12,.14),glow,0,1.42,1.32);
+    for(let p=0;p<4;p++)part(new THREE.BoxGeometry(.34,.18,.16),p%2?trim:glow,-1.2+p*.8,.88,1.35);
+    if(station.id==='weapon'){part(new THREE.BoxGeometry(1.55,.2,.18),glow,0,4.22,.15);part(new THREE.BoxGeometry(.5,.12,.18),trim,-.55,4.32,.15);part(new THREE.BoxGeometry(.22,.42,.18),glow,.1,4.04,.15);}
+    else if(station.id==='gear'){part(new THREE.CylinderGeometry(.58,.72,.82,6),glow,0,4.12,.12);part(new THREE.BoxGeometry(1.5,.2,.22),trim,0,4.5,.12);}
+    else if(station.id==='craft'){part(new THREE.TorusGeometry(.62,.14,8,16),glow,0,4.16,.12);part(new THREE.BoxGeometry(.58,.58,.58),trim,0,4.16,.12);}
+    else if(station.id==='home'){part(new THREE.BoxGeometry(1.2,.7,.45),glow,0,4.16,.12);part(new THREE.BoxGeometry(.22,.75,.5),trim,-.5,4.16,.12);}
+    else if(station.id==='pet'){part(new THREE.SphereGeometry(.48,14,10),glow,0,4.16,.12);for(const ear of [-.3,.3])part(new THREE.ConeGeometry(.18,.42,8),trim,ear,4.62,.12);}
+    else if(station.id==='droneBuilder'){part(new THREE.SphereGeometry(.42,16,12),glow,0,4.16,.12);for(let arm=0;arm<4;arm++){const angle=arm*Math.PI/2;const rotor=part(new THREE.CylinderGeometry(.2,.2,.08,12),trim,Math.cos(angle)*.72,4.16+Math.sin(angle)*.4,.12);rotor.rotation.z=angle;}}
+    else if(station.id==='shop'){part(new THREE.BoxGeometry(1.5,.92,.12),glow,0,4.16,.12);part(new THREE.BoxGeometry(.92,.14,.14),trim,0,4.38,.2);part(new THREE.BoxGeometry(.62,.12,.14),trim,0,4.12,.2);}
+    else{part(new THREE.TorusGeometry(.62,.1,8,20),glow,0,4.16,.12);part(new THREE.SphereGeometry(.22,12,10),trim,0,4.16,.12);}
+    const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=180;const ctx=canvas.getContext('2d');ctx.fillStyle='#07131e';ctx.fillRect(0,0,1024,180);ctx.strokeStyle='#'+c.toString(16).padStart(6,'0');ctx.lineWidth=9;ctx.strokeRect(6,6,1012,168);ctx.fillStyle='#f2fbff';ctx.font='bold 54px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(station.name,512,92);const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;const label=new THREE.Mesh(new THREE.PlaneGeometry(6.4,1.12),new THREE.MeshBasicMaterial({map:tex,transparent:true,toneMapped:false,side:THREE.DoubleSide}));label.position.set(x,6.0,z+1.8);root.add(label);
+    const floorRing=new THREE.Mesh(new THREE.TorusGeometry(2.35,.045,8,36),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.75}));floorRing.rotation.x=-Math.PI/2;floorRing.position.set(x,.22,z);root.add(floorRing);
+  });
+  root.userData.bossTestingMachines=machineStations.map((station,i)=>({id:station.id,name:station.name,kind:station.kind,description:station.desc,position:{x:machineX[i],y:0,z:-39},radius:4.2}));
   return factions;
 }
 // Powers are showcased as looping animated energy/fire projectiles in this inspection room.
