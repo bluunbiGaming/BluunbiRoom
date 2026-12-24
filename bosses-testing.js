@@ -14,9 +14,10 @@ export function buildBossTestingWorld(THREE, root, scene, enemies) {
     {boss:'Studio Engineer Boss',color:0x263a52,type:'engineer',minions:['Sound Techs','Stage Hands','Mix Engineers','Road Crew','Studio Security']},
     {boss:'Chef Cook',color:0x9b7445,type:'chef',minions:['Line Cooks','Dishwashers','Sous Chefs','Waiters','Pantry Guards']},
     {boss:'Giant Roach',color:0x4c7428,type:'roach',minions:['Nymph Roaches','Winged Bugs','Shell Tanks','Swarmers','Larva Brutes']},
-    {boss:'Giant Alien',color:0x398b9b,type:'alien',minions:['Gray Scouts','Probe Drones','Tentacle Guards','Void Brutes','Alien Slimes']}
+    {boss:'Giant Alien',color:0x398b9b,type:'alien',minions:['Gray Scouts','Probe Drones','Tentacle Guards','Void Brutes','Alien Slimes']},
+    {boss:'Black Knight',color:0x10131b,type:'knight',minions:['Black Guard Squires','Darksteel Shieldmen','Raven Knights','Obsidian Lancers','Dreadblade Footmen']}
   ];
-  const powerColors={human:0xffcc55,witch:0xd85bff,dragon:0xff5b20,wolf:0x9cff5b,engineer:0x52dfff,chef:0xffe18a,roach:0x7aff38,alien:0x54fff2};
+  const powerColors={human:0xffcc55,witch:0xd85bff,dragon:0xff5b20,wolf:0x9cff5b,engineer:0x52dfff,chef:0xffe18a,roach:0x7aff38,alien:0x54fff2,knight:0xc8d0df};
   const powerObjects=[];
   function sign(text,x,color){const c=document.createElement('canvas');c.width=512;c.height=96;const ctx=c.getContext('2d');ctx.fillStyle='#09131e';ctx.fillRect(0,0,512,96);ctx.strokeStyle='#'+color.toString(16).padStart(6,'0');ctx.lineWidth=6;ctx.strokeRect(4,4,504,88);ctx.fillStyle='#effaff';ctx.font='bold 30px Arial';ctx.textAlign='center';ctx.fillText(text.toUpperCase(),256,60);const m=new THREE.Mesh(new THREE.PlaneGeometry(5.8,1.1),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,side:THREE.DoubleSide}));m.position.set(x,3.4,-4);root.add(m)}
   function character(x,z,color,faction,type,minion,index,name=''){
@@ -39,6 +40,36 @@ export function buildBossTestingWorld(THREE, root, scene, enemies) {
       if(type==='chef'){limb(new THREE.CylinderGeometry(.24,.2,.18,12),mat(0xf4f4f0),0,2.32,0);limb(new THREE.SphereGeometry(.23,12,8),mat(0xf4f4f0),0,2.4,0);limb(new THREE.BoxGeometry(.28,.38,.04),mat(0xf4f4f0),0,1.25,-.24);limb(new THREE.CylinderGeometry(.12,.12,.38,10),accent,.4,1.05,-.08,0,-.3)}
       // Visible gun: receiver, barrel, grip and magazine
       limb(new THREE.BoxGeometry(.16,.14,.58),dark,.42,1.12,-.34);limb(new THREE.CylinderGeometry(.025,.025,.38,8),bright,.42,1.13,-.75,Math.PI/2);limb(new THREE.BoxGeometry(.12,.25,.12),dark,.42,.94,-.25);limb(new THREE.BoxGeometry(.11,.25,.16),accent,.42,.91,-.1);
+    }
+    if(type==='knight'){
+      // Black Knight: intimidating full plate, layered armor, closed helmet,
+      // red glowing visor, broad shoulders, shield and oversized dark sword.
+      const blackSteel=mat(0x090d14,.28,.88),steelEdge=mat(0x353d4b,.24,.82),redGlow=mat(0xe32636,.22,.35);
+      limb(new THREE.BoxGeometry(.68,.2,.28),blackSteel,0,1.72,.02);
+      limb(new THREE.BoxGeometry(.28,.42,.2),steelEdge,-.27,1.55,.02,0, -.18);
+      limb(new THREE.BoxGeometry(.28,.42,.2),steelEdge,.27,1.55,.02,0,.18);
+      limb(new THREE.BoxGeometry(.32,.42,.22),blackSteel,0,1.32,-.05);
+      limb(new THREE.BoxGeometry(.12,.62,.15),steelEdge,-.3,1.13,.02,0,-.12);
+      limb(new THREE.BoxGeometry(.12,.62,.15),steelEdge,.3,1.13,.02,0,.12);
+      limb(new THREE.BoxGeometry(.18,.68,.18),blackSteel,-.15,.43,0,0,-.04);
+      limb(new THREE.BoxGeometry(.18,.68,.18),blackSteel,.15,.43,0,0,.04);
+      limb(new THREE.BoxGeometry(.3,.14,.3),steelEdge,0,.08,-.04);
+      // closed angular helmet, crown ridge, glowing eye slit and side guards
+      limb(new THREE.BoxGeometry(.42,.48,.38),blackSteel,0,2.12,-.02);
+      limb(new THREE.ConeGeometry(.22,.34,4),steelEdge,0,2.48,-.02,0,Math.PI/4);
+      limb(new THREE.BoxGeometry(.34,.055,.04),redGlow,0,2.16,-.22);
+      limb(new THREE.BoxGeometry(.12,.3,.22),steelEdge,-.25,2.08,.02);
+      limb(new THREE.BoxGeometry(.12,.3,.22),steelEdge,.25,2.08,.02);
+      // tall shield on left arm and long two-handed black sword on right
+      limb(new THREE.BoxGeometry(.36,.62,.12),blackSteel,-.52,1.1,-.16,0,.08);
+      limb(new THREE.ConeGeometry(.24,.28,4),steelEdge,-.52,.72,-.16,0,Math.PI);
+      limb(new THREE.BoxGeometry(.1,.72,.1),steelEdge,.48,1.18,-.2,0,-.2);
+      limb(new THREE.BoxGeometry(.06,.82,.06),blackSteel,.58,1.58,-.2,0,-.2);
+      limb(new THREE.ConeGeometry(.09,.26,6),steelEdge,.66,2.02,-.2,0,-.2);
+      limb(new THREE.BoxGeometry(.28,.08,.12),redGlow,.48,1.02,-.2,0,-.2);
+      // red rune accents on chest plate
+      limb(new THREE.BoxGeometry(.045,.32,.035),redGlow,0,1.5,-.2);
+      limb(new THREE.BoxGeometry(.24,.045,.035),redGlow,0,1.5,-.2);
     }
     if(type==='witch'){limb(new THREE.ConeGeometry(.38,.72,9),dark,0,2.58,0);limb(new THREE.ConeGeometry(.58,.18,12),accent,0,2.38,0);limb(new THREE.CylinderGeometry(.055,.07,.72,8),dark,.45,1.1,0,0,-.12);limb(new THREE.SphereGeometry(.18,12,10),bright,.48,1.52,0);limb(new THREE.TorusGeometry(.35,.045,8,18),bright,0,2.2,0);limb(new THREE.SphereGeometry(.12,12,8),bright,0,2.2,0)}
     if(type==='dragon'){limb(new THREE.ConeGeometry(.22,.62,7),accent,-.2,2.35,-.04,0,.35);limb(new THREE.ConeGeometry(.22,.62,7),accent,.2,2.35,-.04,0,-.35);limb(new THREE.ConeGeometry(.24,.55,7),accent,-.45,1.7,.12,0,.8);limb(new THREE.ConeGeometry(.24,.55,7),accent,.45,1.7,.12,0,-.8);limb(new THREE.ConeGeometry(.13,.85,8),accent,0,.55,.52,Math.PI/2);limb(new THREE.CapsuleGeometry(.07,.5,4,8),bright,0,1.4,-.5,Math.PI/2);limb(new THREE.ConeGeometry(.12,.4,8),bright,0,1.3,-.78,Math.PI/2);const wingMat=new THREE.MeshStandardMaterial({color:0x8d2c20,roughness:.65,side:THREE.DoubleSide,emissive:0x321008,emissiveIntensity:.25});const makeWing=side=>{const pivot=new THREE.Group();pivot.position.set(side*.28,1.72,.12);const shape=new THREE.Shape();shape.moveTo(0,0);shape.lineTo(side*.72,.18);shape.lineTo(side*1.18,.88);shape.lineTo(side*.25,.62);shape.lineTo(0,0);const membrane=new THREE.Mesh(new THREE.ShapeGeometry(shape),wingMat);membrane.position.z=-.02;membrane.castShadow=true;pivot.add(membrane);const bone=new THREE.Mesh(new THREE.CylinderGeometry(.035,.055,.95,7),accent);bone.position.set(side*.35,.35,0);bone.rotation.z=-side*.45;pivot.add(bone);g.add(pivot);return pivot};g.userData.dragonWingLeft=makeWing(-1);g.userData.dragonWingRight=makeWing(1);const wind=new THREE.Group();const windMat=new THREE.MeshBasicMaterial({color:0x9beaff,transparent:true,opacity:.0,wireframe:true});for(let i=0;i<3;i++){const gust=new THREE.Mesh(new THREE.TorusGeometry(1.05+i*.24,.018,4,24),windMat.clone());gust.rotation.x=Math.PI/2+(i*.45);gust.rotation.y=i*.8;gust.position.set(0,1.5,0);wind.add(gust)}g.add(wind);g.userData.dragonWind=wind}
