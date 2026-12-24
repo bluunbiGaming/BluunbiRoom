@@ -1214,9 +1214,10 @@ function buildPlayerHome(){
     {id:'cruise',name:'CRUISE SHIP / FERRY',color:0x56f5d1,glow:0x087e78},
     {id:'submarine',name:'SUBMARINE',color:0x4c9dff,glow:0x104eb8},
     {id:'airship',name:'HOT AIR BALLOON / AIRSHIP',color:0xffc36b,glow:0x9b5410},
-    {id:'subway',name:'SUBWAY CAR',color:0xff6d91,glow:0x9b1745}
+    {id:'subway',name:'SUBWAY CAR',color:0xff6d91,glow:0x9b1745},
+    {id:'bosses_testing',name:'BOSSES TESTING · 10 FACTIONS',color:0xd58bff,glow:0x6c1da8}
   ];
-  const portalX=[-35,-21,-7,7,21,35],portalZ=-28.2;
+  const portalX=[-42,-28,-14,0,14,28,42],portalZ=-28.2;
   destinations.forEach((destination,index)=>{
     const portal=new THREE.Group();portal.name='HOME_DESTINATION_PORTAL_'+destination.id;portal.position.set(portalX[index],0,portalZ);portal.userData.destinationId=destination.id;portal.userData.destinationName=destination.name;playerHomeRoot.add(portal);
     const portalGlow=new THREE.MeshStandardMaterial({color:destination.color,emissive:destination.glow,emissiveIntensity:2.1,metalness:.38,roughness:.2});
