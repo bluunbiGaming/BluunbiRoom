@@ -12,6 +12,10 @@ const phoneButton=document.getElementById('phoneButton'),phonePanel=document.get
 const worldSelector=document.getElementById('worldSelector');
 let livingWorldActivities=null,deathScreenOpen=false;
 const activityButton=document.createElement('button');activityButton.type='button';activityButton.textContent='MAP ACTIVITY';activityButton.setAttribute('aria-label','Start nearby map activity');activityButton.style.cssText='display:none;position:absolute;z-index:18;left:50%;transform:translateX(-50%);bottom:max(104px,calc(env(safe-area-inset-bottom) + 100px));max-width:90vw;padding:13px 18px;border:1px solid #8beaff;border-radius:12px;background:linear-gradient(145deg,#12435a,#101b2b);color:#f2fbff;font:900 11px Arial;letter-spacing:1px;box-shadow:0 5px 22px #000b;touch-action:manipulation';gameRoot.appendChild(activityButton);
+// Small centered aim marker; it stays out of the way of mobile controls.
+const aimCrosshair=document.createElement('div');aimCrosshair.setAttribute('aria-hidden','true');aimCrosshair.style.cssText='display:none;position:absolute;z-index:12;left:50%;top:50%;width:17px;height:17px;transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(0 1px 1px #000b)';
+aimCrosshair.innerHTML='<i style="position:absolute;left:7.5px;top:0;width:2px;height:5px;background:#f4fbff;border-radius:1px"></i><i style="position:absolute;left:7.5px;bottom:0;width:2px;height:5px;background:#f4fbff;border-radius:1px"></i><i style="position:absolute;left:0;top:7.5px;width:5px;height:2px;background:#f4fbff;border-radius:1px"></i><i style="position:absolute;right:0;top:7.5px;width:5px;height:2px;background:#f4fbff;border-radius:1px"></i><i style="position:absolute;left:7px;top:7px;width:3px;height:3px;background:#ff4b4b;border:1px solid #151515;border-radius:50%"></i>';
+gameRoot.appendChild(aimCrosshair);
 function setTextIfChanged(element,value){if(element&&element.textContent!==value)element.textContent=value}
 function setDisplayIfChanged(element,value){if(element&&element.style.display!==value)element.style.display=value}
 let sfxStepTimer=0,npcMemories={};try{npcMemories=JSON.parse(localStorage.getItem('bluunbi_npc_memories')||'{}')||{}}catch(_){npcMemories={}}
@@ -149,6 +153,7 @@ for(let i=0;i<7;i++){const streak=new THREE.Mesh(new THREE.ConeGeometry(i%2?.045
 let equippedCombatWeapon='assaultRifle';
 const combatWeaponStats={assaultRifle:{label:'AK',ammo:30,rate:125,damage:3.2},pistol:{label:'GLOCK 19',ammo:15,rate:330,damage:1.8},machineGun:{label:'MINI MAC',ammo:32,rate:92,damage:1.65}};
 function applyCombatWeaponPose(){
+ aimCrosshair.style.display=!!combatWorldMode&&equippedCombatWeapon!=='none'?'block':'none';
  const rig=player.userData;if(!rig?.combatGuns)return;
  for(const [name,gun] of Object.entries(rig.combatGuns)){
   gun.visible=!!combatWorldMode;
