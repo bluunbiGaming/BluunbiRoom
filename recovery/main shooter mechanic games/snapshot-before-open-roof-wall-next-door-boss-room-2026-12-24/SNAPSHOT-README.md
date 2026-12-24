@@ -1,0 +1,1 @@
+Pre-edit complete project snapshot before opening Home Base roof/walls and moving Boss Testing next door. Main branch HEAD: 4c98753b47cd4e5225f02b64323206e4180f346a. Original files preserved at their original project-relative paths. Master recovery archive untouched. Snapshot created 2026-12-24.
