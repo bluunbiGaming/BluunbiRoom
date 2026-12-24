@@ -1534,7 +1534,7 @@ function buildCombatWorld(id){
  if(!recastNavPromise)recastNavPromise=initializeRecastNavigation().then(nav=>{recastNav=nav;if(nav?.ready){enemies.forEach(e=>{e.userData.navigation={provider:'Recast/Detour',navReady:true,routingEnabled:false,agentRadius:.35,agentHeight:2}});console.info('NPC navigation data attached; routing intentionally disabled for this testing phase')}}).catch(error=>console.warn('Recast setup deferred:',error));
  if(combatWorldRoot)scene.remove(combatWorldRoot);combatWorldRoot=new THREE.Group();scene.add(combatWorldRoot);const r=combatWorldRoot;
  if(id==='mainland'){scene.background=new THREE.Color(0x8bbde0);scene.fog=new THREE.Fog(0x8bbde0,100,310);buildMainlandWorld(THREE,r);combatReturnPoint.set(0,0,12);return;}
- if(id==='bosses_testing'){scene.background=new THREE.Color(0x101b2b);scene.fog=new THREE.Fog(0x101b2b,125,245);buildBossTestingWorld(THREE,r,scene,enemies);combatReturnPoint.set(140,0,-3.5);return;}
+ if(id==='bosses_testing'){scene.background=new THREE.Color(0x101b2b);scene.fog=new THREE.Fog(0x101b2b,125,245);buildBossTestingWorld(THREE,r,scene,enemies);combatReturnPoint.set(35,0,-3.5);return;}
  if(id==='homebase_boss'){
   // Duplicate the complete home-base scene as a separate combat destination.
   // Clone only the home-base objects so the live home remains untouched.
@@ -1641,20 +1641,21 @@ function enterCombatWorld(id){
  if(id==='bosses_testing'){
   // Put a live clone of the home base directly beside the testing arena.
   // The west wall is intentionally omitted to make a safe walk-through opening.
-  const connectedHomeBase=new THREE.Group();connectedHomeBase.name='CONNECTED_HOME_BASE';connectedHomeBase.position.x=140;
+  const connectedHomeBase=new THREE.Group();connectedHomeBase.name='CONNECTED_HOME_BASE';connectedHomeBase.position.x=35;
   homeBaseObjects.forEach(source=>{
    if(['Home Base Living World TV','Partner Futuristic Kitchen','TV Level Lock Plaque','Kitchen Level Lock Plaque'].includes(source.name))return;
    const p=source.geometry?.parameters;
-   if(p&&Math.abs(p.width-.5)<.01&&Math.abs(p.height-9)<.01&&Math.abs(p.depth-36)<.01&&source.position.x<-15.9)return;
+   // Open the cloned base visually: omit perimeter wall slabs and ceiling/roof pieces.
+   if(p&&((Math.abs(p.width-.5)<.01&&Math.abs(p.height-9)<.01&&Math.abs(p.depth-36)<.01)||(Math.abs(p.depth-.5)<.01&&Math.abs(p.height-9)<.01&&Math.abs(p.width-36)<.01)||(p.height<=.65&&source.position.y>6&&p.width>20&&p.depth>20)))return;
    const copy=source.clone(true);copy.visible=true;connectedHomeBase.add(copy);
   });
   combatWorldRoot.add(connectedHomeBase);
   const connectorMat=new THREE.MeshStandardMaterial({color:0x263747,emissive:0x126a80,emissiveIntensity:.55,metalness:.35,roughness:.45});
-  const connector=new THREE.Mesh(new THREE.BoxGeometry(14,.18,36),connectorMat);connector.name='HOME_BASE_TO_BOSS_TESTING_WALKWAY';connector.position.set(119.5,.02,0);connector.receiveShadow=true;combatWorldRoot.add(connector);
+  const connector=new THREE.Mesh(new THREE.BoxGeometry(28,.18,36),connectorMat);connector.name='HOME_BASE_TO_BOSS_TESTING_WALKWAY';connector.position.set(21,.02,0);connector.receiveShadow=true;combatWorldRoot.add(connector);
   const signCanvas=document.createElement('canvas');signCanvas.width=768;signCanvas.height=160;const signCtx=signCanvas.getContext('2d');signCtx.fillStyle='#071522';signCtx.fillRect(0,0,768,160);signCtx.strokeStyle='#55eaff';signCtx.lineWidth=10;signCtx.strokeRect(8,8,752,144);signCtx.fillStyle='#effaff';signCtx.font='bold 48px Arial';signCtx.textAlign='center';signCtx.fillText('BOSS TESTING ARENA  →',384,100);
-  const sign=new THREE.Mesh(new THREE.PlaneGeometry(8,1.7),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(signCanvas),transparent:true,side:THREE.DoubleSide}));sign.name='CONNECTED_BOSS_TESTING_DIRECTION_SIGN';sign.position.set(113,3.5,0);sign.rotation.y=Math.PI/2;combatWorldRoot.add(sign);
+  const sign=new THREE.Mesh(new THREE.PlaneGeometry(8,1.7),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(signCanvas),transparent:true,side:THREE.DoubleSide}));sign.name='CONNECTED_BOSS_TESTING_DIRECTION_SIGN';sign.position.set(8,3.5,0);sign.rotation.y=Math.PI/2;combatWorldRoot.add(sign);
  }
- runtimeSystems.worldStreaming.enter(id,combatWorldRoot);livingWorldActivities=createLivingWorldActivities({THREE,root:combatWorldRoot,worldId:id,player,onToast:toastMsg,playSfx,onReward:reward=>{coins+=reward.coins;ram+=reward.ram;scrap+=reward.scrap||0;gainPlayerXp(reward.xp);updateHud();awardAchievement('event:'+reward.label,reward.label);runtimeSystems.saveSystem.save(capturePlayerState(),true)},spawnEventEnemy:(big,tag)=>spawnEnemy(big,tag)});equippedCombatWeapon='assaultRifle';attackBtn.textContent='SHOOT';maxAmmo=combatWeaponStats.assaultRifle.ammo;ammo=maxAmmo;player.position.set(id==='bosses_testing'?140:0,.12,id==='bosses_testing'?6:4.5);yaw=0;player.rotation.y=0;applyCombatWeaponPose();actionBtn.style.display='none';actionBtn.textContent='';getUpBtn.style.display='none';
+ runtimeSystems.worldStreaming.enter(id,combatWorldRoot);livingWorldActivities=createLivingWorldActivities({THREE,root:combatWorldRoot,worldId:id,player,onToast:toastMsg,playSfx,onReward:reward=>{coins+=reward.coins;ram+=reward.ram;scrap+=reward.scrap||0;gainPlayerXp(reward.xp);updateHud();awardAchievement('event:'+reward.label,reward.label);runtimeSystems.saveSystem.save(capturePlayerState(),true)},spawnEventEnemy:(big,tag)=>spawnEnemy(big,tag)});equippedCombatWeapon='assaultRifle';attackBtn.textContent='SHOOT';maxAmmo=combatWeaponStats.assaultRifle.ammo;ammo=maxAmmo;player.position.set(id==='bosses_testing'?35:0,.12,id==='bosses_testing'?6:4.5);yaw=0;player.rotation.y=0;applyCombatWeaponPose();actionBtn.style.display='none';actionBtn.textContent='';getUpBtn.style.display='none';
  const name=({cruise:'CRUISE SHIP · OPEN-SEA SIEGE',submarine:'SUBMARINE · DEEP OCEAN DESCENT',airship:'AIRSHIP · SKY RAID',subway:'SUBWAY · STATION SURVIVAL',mars:'MARS · RED DUNES',neptune:'NEPTUNE · FROZEN FRONTIER',homebase_boss:'BOSS 1 ROOM',bosses_testing:'BOSSES TESTING'})[id]||'ABANDONED WAREHOUSE';objective.textContent=name+' | Clear enemy waves, collect rewards and find the glowing return pad.';toastMsg('DEPLOYED TO '+name);playSfx('travel');
 }
 function returnFromCombatWorld(){
