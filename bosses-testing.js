@@ -135,6 +135,7 @@ export function buildBossTestingWorld(THREE, root, scene, enemies) {
   const ammoRing=new THREE.Mesh(new THREE.TorusGeometry(3.15,.08,10,48),new THREE.MeshBasicMaterial({color:0xff6a22,transparent:true,opacity:.9}));ammoRing.rotation.x=-Math.PI/2;ammoRing.position.set(0,.23,12);root.add(ammoRing);
   root.userData.bossTestingMachines=machineStations.map((station,i)=>({id:station.id,name:station.name,kind:station.kind,description:station.desc,position:{x:machineX[i],y:0,z:-39},radius:4.2}));
   root.userData.bossTestingMachines.push({id:ammoStation.id,name:ammoStation.name,kind:ammoStation.kind,description:ammoStation.desc,position:{x:0,y:0,z:12},radius:5});
+  const storySign=document.createElement('canvas');storySign.width=900;storySign.height=160;const sc=storySign.getContext('2d');sc.fillStyle='#150b10';sc.fillRect(0,0,900,160);sc.strokeStyle='#ff5425';sc.lineWidth=9;sc.strokeRect(6,6,888,148);sc.fillStyle='#fff1dc';sc.font='bold 54px Arial';sc.textAlign='center';sc.fillText('STORY MISSION: DEFEAT THE BLACK KNIGHT',450,100);const storyBoard=new THREE.Mesh(new THREE.PlaneGeometry(9,1.6),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(storySign),transparent:true,side:THREE.DoubleSide}));storyBoard.position.set(0,4.8,7);root.add(storyBoard);
   return factions;
 }
 // Powers are showcased as looping animated energy/fire projectiles in this inspection room.
