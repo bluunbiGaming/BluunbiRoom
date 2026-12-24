@@ -7,6 +7,10 @@ import { buildMainlandWorld } from './mainland-world.js';
 import { buildBossTestingWorld, tickBossTestingPowers } from './bosses-testing.js?v=boss-power-export-20261223-3';
 
 const host=document.getElementById('scene'),stats=document.getElementById('stats'),objective=document.getElementById('objective');
+// Bind START immediately after the DOM references are ready. The function declaration is hoisted,
+// so this remains available even if a later scene setup step throws during module initialization.
+const startGameButton=document.getElementById('startGameButton');
+if(startGameButton)startGameButton.addEventListener('click',startGame,{capture:true});
 const controls=document.getElementById('controls'),gameRoot=document.getElementById('gameRoot');
 const cameraStickArea=document.getElementById('cameraStickArea'),cameraStick=document.getElementById('cameraStick');
 const actionBtn=document.getElementById('action'),getUpBtn=document.getElementById('getUp'),attackBtn=document.getElementById('attack'),stickArea=document.getElementById('stickArea'),stick=document.getElementById('stick'),toast=document.getElementById('toast');
@@ -2668,5 +2672,5 @@ if(restoredState){
   if(!legacyDeveloperSave&&restoredState.bikeBuild&&typeof restoredState.bikeBuild==='object')for(const key of Object.keys(bikeBuild))bikeBuild[key]=!!restoredState.bikeBuild[key];
   refreshHomeLevelUnlocks();
 }
-document.getElementById('startGameButton')?.addEventListener('click',startGame);
+// START button is bound near the top of this module so later setup errors cannot skip registration.
 updateHud();requestAnimationFrame(animate);
