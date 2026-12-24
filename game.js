@@ -2,7 +2,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import { createRuntimeSystems } from './runtime-systems.js';
 import { createLivingWorldActivities } from './living-worlds.js';
 import { buildMainlandWorld } from './mainland-world.js';
-import { buildBossTestingWorld } from './bosses-testing.js';
+import { buildBossTestingWorld, tickBossTestingPowers } from './bosses-testing.js';
 
 const host=document.getElementById('scene'),stats=document.getElementById('stats'),objective=document.getElementById('objective');
 const controls=document.getElementById('controls'),gameRoot=document.getElementById('gameRoot');
@@ -2417,7 +2417,7 @@ function updateRenderQuality(now,frameMs){
   else{slowFrameSince=0;stableFrameSince=0;}
 }
 const cameraOffsetScratch=new THREE.Vector3(),desiredCameraScratch=new THREE.Vector3(),cameraLookScratch=new THREE.Vector3();
-function animate(now){requestAnimationFrame(animate);if(mainlandMapOpen)drawMainlandPhoneMap();if(playerHomeMode&&playerHomePlacement)updatePlayerHomePlacementPreview();const frameMs=Math.min(100,Math.max(0,now-previous));const dt=Math.min(frameMs/1000,.033);previous=now;updateRenderQuality(now,frameMs);runtimeSystems.tick(now,()=>capturePlayerState());
+function animate(now){requestAnimationFrame(animate);if(mainlandMapOpen)drawMainlandPhoneMap();if(playerHomeMode&&playerHomePlacement)updatePlayerHomePlacementPreview();const frameMs=Math.min(100,Math.max(0,now-previous));const dt=Math.min(frameMs/1000,.033);previous=now; if(activeCombatWorld==='bosses_testing'&&combatWorldRoot)tickBossTestingPowers(THREE,dt,now,combatWorldRoot);updateRenderQuality(now,frameMs);runtimeSystems.tick(now,()=>capturePlayerState());
   if(combatWorldMode&&livingWorldActivities){const activityPrompt=livingWorldActivities.update();const nearby=!!activityPrompt;activityButton.style.display=nearby?'block':'none';activityButton.textContent=nearby?(activityPrompt.length>70?activityPrompt.slice(0,67)+'…':activityPrompt):'MAP ACTIVITY';}else activityButton.style.display='none';
   // One complete in-game day lasts 24 real minutes: one game hour per real minute.
   dayClockHours=(dayClockHours+dt/60)%24;const hour=dayClockHours;const daylight=THREE.MathUtils.clamp((Math.sin((hour-6)*Math.PI/12)+.12)/1.12,0,1);moon.intensity=.22+daylight*1.8;hemisphereLight.intensity=.35+daylight*1.35;
