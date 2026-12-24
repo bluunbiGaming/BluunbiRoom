@@ -72,3 +72,11 @@ Use this process for every future game edit and recovery restore. This workflow 
 7. After successful Actions runs, verify the deployed files/site and test the actual browser build where possible. If the browser still shows old content, investigate caching, script paths, and the live model; use cache-busting when needed.
 8. Report the result honestly, including any limits to verification. Share the live game link only after the deployment is confirmed successful.
 9. For restores, preserve file paths and binary assets, keep required workflows/runtime files, and verify the restored deployment using the same steps above.
+
+
+## Feature snapshot: SquadWatch machines in Bosses Testing
+- Pre-change snapshot folder: `machines-bosses-testing-lineup-before-2026-12-23/` contains exact `game.js`, `bosses-testing.js`, and `index.html` files plus a manifest from commit `9ec0bcfcb427001384545a260224e92d1353c135`.
+- The Bosses Testing room adds a left-to-right row of eight machine stations: Weapon Forge, Gear Armor, Fabricator, Home Fabricator, Companion Pod, Drone Builder, Shop Terminal, and Home Customizer.
+- Walk close and tap the USE button to open the existing station menu. The room's 10 boss factions and 50 minions remain frozen for inspection.
+- Existing UI functionality is reused: weapon/gear/companion/home station upgrades, supply crafting, drone blueprint preview, shop purchases, and player/home progression. Drone assembly/deployment and some weapon blueprint unlocks remain previews/unfinished in the existing game; this layout does not falsely mark them complete.
+- Always make a unique pre-change recovery snapshot, preserve all features, verify files and commit, and wait for Actions deployment to complete before reporting live status.
